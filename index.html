@@ -258,12 +258,21 @@ function joinForm(role="customer"){
  $('#notice').textContent=t("سيتم إنشاء حسابك في KHIDMA. قد يصلك رابط تأكيد عبر البريد الإلكتروني قبل تسجيل الدخول.","Votre compte KHIDMA sera créé. Un e-mail de confirmation peut être nécessaire avant la connexion.");
  $('#submitBtn').textContent=t("إنشاء الحساب","Créer le compte");
 }
-function loginForm(){
- const fields=`<div class="field"><label>Email</label><input id="loginEmail" name="email" type="email" autocomplete="email" required></div>
+function loginForm(expectedRole=null){
+ if(!expectedRole){
+  const choices=`<div class="field"><label>${t("اختار نوع الحساب للدخول","Choisissez votre espace de connexion")}</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px"><button type="button" class="primary" onclick="loginForm('customer')">${t("أنا زبون","Je suis client")}</button><button type="button" class="light" onclick="loginForm('artisan')">${t("أنا حرفي","Je suis artisan")}</button></div></div>`;
+  openModal(t("تسجيل الدخول","Connexion"),choices,"auth_login_choice");
+  $('#notice').textContent=t("اختار نوع الحساب ديالك قبل إدخال البريد الإلكتروني وكلمة المرور.","Choisissez votre type de compte avant de saisir vos identifiants.");
+  $('#submitBtn').classList.add("hidden");
+  return;
+ }
+ const fields=`<input type="hidden" name="expected_role" value="${expectedRole}"><div class="field"><label>Email</label><input id="loginEmail" name="email" type="email" autocomplete="email" required></div>
  <div class="field"><label>${t("كلمة المرور","Mot de passe")}</label><input name="password" type="password" autocomplete="current-password" required></div>
- <div style="text-align:left;margin-top:8px"><button type="button" class="light" id="forgotPasswordLink" style="padding:7px 0;border:0;background:transparent;color:#1260c9">${t("نسيت كلمة المرور؟","Mot de passe oublié ?")}</button></div>`;
+ <div style="text-align:left;margin-top:8px"><button type="button" class="light" id="forgotPasswordLink" style="padding:7px 0;border:0;background:transparent;color:#1260c9">${t("نسيت كلمة المرور؟","Mot de passe oublié ?")}</button></div>
+ <button type="button" class="light" onclick="loginForm()" style="margin-top:10px">${t("رجوع لاختيار نوع الحساب","Retour au choix du compte")}</button>`;
  openModal(t("تسجيل الدخول","Connexion"),fields,"auth_login");
- $('#notice').textContent=t("استعمل البريد الإلكتروني وكلمة المرور المسجلين في KHIDMA.","Utilisez l’e-mail et le mot de passe de votre compte KHIDMA.");
+ $('#notice').textContent=expectedRole==="customer"?t("الدخول هنا مخصص لحساب الزبون فقط.","Cette connexion est réservée aux comptes clients."):t("الدخول هنا مخصص لحساب الحرفي فقط.","Cette connexion est réservée aux comptes artisans.");
+ $('#submitBtn').classList.remove("hidden");
  $('#submitBtn').textContent=t("دخول","Se connecter");
  $('#forgotPasswordLink').onclick=async()=>{
   const email=$('#loginEmail').value.trim();
@@ -331,10 +340,19 @@ $('#modalForm').onsubmit=async e=>{
  if(kind==="auth_login"){
   if(!supabaseClient){alert(t("تعذر الاتصال بخدمة الحسابات.","Service de comptes indisponible."));return;}
   $('#submitBtn').disabled=true;
-  const {error}=await supabaseClient.auth.signInWithPassword({email:data.email.trim(),password:data.password});
-  $('#submitBtn').disabled=false;
-  if(error){alert(error.message);return;}
-  $('#modal').classList.remove('open');e.target.reset();await refreshAuthButton();
+  const {data:loginData,error}=await supabaseClient.auth.signInWithPassword({email:data.email.trim(),password:data.password});
+  if(error){$('#submitBtn').disabled=false;alert(error.message);return;}
+  const {data:profile,error:profileError}=await supabaseClient.from("profiles").select("role").eq("id",loginData.user.id).single();
+  if(profileError||!profile){
+   await supabaseClient.auth.signOut();$('#submitBtn').disabled=false;
+   alert(t("ما قدرناش نتحققو من نوع الحساب. حاول مرة أخرى أو تواصل مع الدعم.","Impossible de vérifier le type de compte. Réessayez ou contactez le support."));return;
+  }
+  if(profile.role!==data.expected_role){
+   await supabaseClient.auth.signOut();$('#submitBtn').disabled=false;
+   alert(data.expected_role==="customer"?t("هاد الحساب مسجل كحرفي. اختار «أنا حرفي» للدخول.","Ce compte est enregistré comme artisan. Choisissez « Je suis artisan »."):t("هاد الحساب مسجل كزبون. اختار «أنا زبون» للدخول.","Ce compte est enregistré comme client. Choisissez « Je suis client »."));
+   return;
+  }
+  $('#submitBtn').disabled=false;$('#modal').classList.remove('open');e.target.reset();await refreshAuthButton();
   alert(t("مرحبا بك في KHIDMA!","Bienvenue sur KHIDMA !"));
   return;
  }
