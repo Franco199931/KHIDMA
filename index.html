@@ -302,7 +302,7 @@ $('#modalForm').onsubmit=async e=>{
  e.target.reset();
 };
 if(supabaseClient){
- supabaseClient.auth.onAuthStateChange(()=>{refreshAuthButton();});
+ supabaseClient.auth.onAuthStateChange((_event,session)=>{$('#loginBtn').textContent=session?t('تسجيل الخروج','Déconnexion'):t('تسجيل الدخول','Connexion');});
  refreshAuthButton();
 }
 $('#lang').onclick=()=>{lang=lang==="ar"?"fr":"ar";document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";$('#lang').textContent=lang==="ar"?"FR":"العربية";document.querySelectorAll('[data-ar]').forEach(el=>{el.innerHTML=el.dataset[lang];});$('#q').placeholder=t("شنو الخدمة اللي كتقلب عليها؟","Quel service recherchez-vous ?");$('#city').placeholder=t("المدينة (مثلاً طنجة)","Ville (ex. Tanger)");$('#customerPhone').placeholder=t("رقم الهاتف المستعمل فالطلب","Téléphone utilisé pour la demande");$('#artisanNameLookup').placeholder=t("الاسم الكامل","Nom complet");render();};
