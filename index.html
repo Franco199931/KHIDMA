@@ -197,7 +197,7 @@ body{background:#fff;color:var(--ref-blue);font-family:Tajawal,Arial,sans-serif}
 
 <section class="section services-section" id="services"><div class="section-heading"><span class="tag" data-ar="خدمات قريبة منك" data-fr="Services près de chez vous">خدمات قريبة منك</span><h2 data-ar="اكتشف خدماتنا" data-fr="Découvrez nos services">اكتشف خدماتنا</h2></div><div class="cards">
 <button class="card" data-name="كهربائي"><span class="service-photo electrical"></span><b data-ar="كهربائي" data-fr="Électricien">كهربائي</b><small data-ar="تركيب وإصلاح" data-fr="Installation et réparation">تركيب وإصلاح</small></button><button class="card" data-name="سباك"><span class="service-photo plumbing"></span><b data-ar="سباك" data-fr="Plombier">سباك</b><small data-ar="الماء والتسريبات" data-fr="Eau et fuites">الماء والتسريبات</small></button><button class="card" data-name="صباغ"><span class="service-photo painting"></span><b data-ar="صباغ" data-fr="Peintre">صباغ</b><small data-ar="صباغة وديكور" data-fr="Peinture et déco">صباغة وديكور</small></button><button class="card" data-name="نجار"><span class="service-photo carpentry"></span><b data-ar="نجار" data-fr="Menuisier">نجار</b><small data-ar="خشب وأثاث" data-fr="Bois et meubles">خشب وأثاث</small></button><button class="card" data-name="تنظيف"><span class="service-photo cleaning"></span><b data-ar="تنظيف" data-fr="Nettoyage">تنظيف</b><small data-ar="منازل ومكاتب" data-fr="Maisons et bureaux">منازل ومكاتب</small></button><button class="card" data-name="تكييف"><span class="service-photo cooling"></span><b data-ar="تكييف" data-fr="Climatisation">تكييف</b><small data-ar="تركيب وصيانة" data-fr="Installation et entretien">تركيب وصيانة</small></button></div></section>
-<section class="section" id="artisans"><div class="toolbar"><div><span class="tag" data-ar="اكتشف المهنيين" data-fr="Découvrez les professionnels">اكتشف المهنيين</span><h2 data-ar="حرفيون مقترحون في طنجة" data-fr="Artisans proposés à Tanger">حرفيون مقترحون في طنجة</h2></div><span class="pill" data-ar="بيانات تجريبية للعرض" data-fr="Données de démonstration">بيانات تجريبية للعرض</span></div><div class="results" id="results"></div></section>
+<section class="section" id="artisans"><div class="toolbar"><div><span class="tag" data-ar="اكتشف المهنيين" data-fr="Découvrez les professionnels">اكتشف المهنيين</span><h2 data-ar="حرفيون مقترحون في طنجة" data-fr="Artisans proposés à Tanger">حرفيون مقترحون في طنجة</h2></div><span class="pill" data-ar="حرفيون مسجلون" data-fr="Artisans inscrits">حرفيون مسجلون</span></div><div class="results" id="results"></div></section>
 
 <section class="live-map-section" id="liveMapSection">
  <div class="live-map-heading"><div><span class="tag" data-ar="خريطة مباشرة · طنجة" data-fr="Carte en direct · Tanger">خريطة مباشرة · طنجة</span><h2 data-ar="الحرفيون المتصلون بالقرب منك" data-fr="Artisans connectés près de vous">الحرفيون المتصلون بالقرب منك</h2><p data-ar="شوف الحرفيين اللي مفعّلين الظهور على الخريطة دابا داخل طنجة." data-fr="Consultez les artisans qui partagent leur position en direct à Tanger.">شوف الحرفيين اللي مفعّلين الظهور على الخريطة دابا داخل طنجة.</p></div><span class="live-map-city">📍 طنجة فقط</span></div>
@@ -306,7 +306,7 @@ function loginForm(expectedRole=null){
 async function refreshAuthButton(){
  if(!supabaseClient)return;
  const {data:{session}}=await supabaseClient.auth.getSession();
- const loginBtn=$("#loginBtn"),headerLogout=$("#headerLogout"),joinCustomer=$("#join"),joinArtisan=$("#joinArtisanTop");
+ const loginBtn=$("#loginBtn"),headerLogout=$("#headerLogout"),joinCustomer=$("#join"),joinArtisan=$("#joinArtisanTop"),presenceButton=$("#presenceToggle");
  if(session){
   const {data:profile}=await supabaseClient.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
   const isArtisan=profile?.role==="artisan";
@@ -314,10 +314,13 @@ async function refreshAuthButton(){
   loginBtn.title=t("فتح فضائك الشخصي","Ouvrir votre espace personnel");
   loginBtn.onclick=()=>$("#dashboard").scrollIntoView({behavior:"smooth",block:"start"});
   headerLogout.classList.remove("hidden");joinCustomer.classList.add("hidden");joinArtisan.classList.add("hidden");
+  if(presenceButton)presenceButton.classList.toggle("hidden",!isArtisan);
  }else{
   loginBtn.textContent=t("تسجيل الدخول","Connexion");
   loginBtn.title="";
+  headerLogout.classList.add("hidden");
   joinCustomer.classList.remove("hidden");joinArtisan.classList.remove("hidden");
+  if(presenceButton)presenceButton.classList.add("hidden");
  }
 }
 // Registration buttons use direct inline handlers as a fallback if another startup listener fails.
