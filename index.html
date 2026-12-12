@@ -188,11 +188,11 @@ body{background:#fff;color:var(--ref-blue);font-family:Tajawal,Arial,sans-serif}
 <section class="section" id="artisans"><div class="toolbar"><div><span class="tag" data-ar="اكتشف المهنيين" data-fr="Découvrez les professionnels">اكتشف المهنيين</span><h2 data-ar="حرفيون مقترحون في طنجة" data-fr="Artisans proposés à Tanger">حرفيون مقترحون في طنجة</h2></div><span class="pill" data-ar="بيانات تجريبية للعرض" data-fr="Données de démonstration">بيانات تجريبية للعرض</span></div><div class="results" id="results"></div></section>
 
 <section class="dashboard-section" id="dashboard">
-  <div class="dashboard-heading"><span class="tag" data-ar="فضاء المتابعة" data-fr="Espace de suivi">فضاء المتابعة</span><h2 data-ar="تابع طلباتك بسهولة" data-fr="Suivez vos demandes facilement">تابع طلباتك بسهولة</h2><p data-ar="لوحة تجريبية لمراجعة الطلبات المسجلة على نفس الجهاز." data-fr="Tableau de démonstration pour consulter les demandes enregistrées sur cet appareil.">لوحة تجريبية لمراجعة الطلبات المسجلة على نفس الجهاز.</p></div>
+  <div class="dashboard-heading"><span class="tag" data-ar="فضاء المتابعة" data-fr="Espace de suivi">فضاء المتابعة</span><h2 data-ar="تابع طلباتك بسهولة" data-fr="Suivez vos demandes facilement">تابع طلباتك بسهولة</h2><p data-ar="طلباتك محفوظة في حسابك ويمكنك متابعتها من أي جهاز." data-fr="Vos demandes sont liées à votre compte et accessibles depuis tout appareil.">لوحة تجريبية لمراجعة الطلبات المسجلة على نفس الجهاز.</p></div>
   <div class="dashboard-tabs"><button type="button" class="dashboard-tab active" id="customerTab" data-ar="أنا زبون" data-fr="Je suis client">أنا زبون</button><button type="button" class="dashboard-tab" id="artisanTab" data-ar="أنا حرفي" data-fr="Je suis artisan">أنا حرفي</button></div>
-  <div class="dashboard-panel" id="customerPanel"><div class="dashboard-intro"><b data-ar="طلباتي كزبون" data-fr="Mes demandes client">طلباتي كزبون</b><span data-ar="دخل نفس رقم الهاتف اللي استعملتي فطلب الخدمة." data-fr="Saisissez le numéro utilisé lors de la demande.">دخل نفس رقم الهاتف اللي استعملتي فطلب الخدمة.</span></div><div class="dashboard-lookup"><input id="customerPhone" type="tel" inputmode="numeric" placeholder="06XXXXXXXX" aria-label="Téléphone client"><button class="primary" id="lookupCustomer" type="button" data-ar="عرض طلباتي" data-fr="Voir mes demandes">عرض طلباتي</button></div><div id="customerOrders" class="dashboard-orders"><div class="dashboard-empty" data-ar="أدخل رقم الهاتف لعرض الطلبات المسجلة على هذا الجهاز." data-fr="Entrez votre numéro pour afficher les demandes enregistrées sur cet appareil.">أدخل رقم الهاتف لعرض الطلبات المسجلة على هذا الجهاز.</div></div></div>
-  <div class="dashboard-panel hidden" id="artisanPanel"><div class="dashboard-intro"><b data-ar="فضاء الحرفي" data-fr="Espace artisan">فضاء الحرفي</b><span data-ar="دخل الاسم الكامل المسجل به طلب الانضمام على نفس الجهاز." data-fr="Saisissez le nom utilisé lors de l’inscription sur cet appareil.">دخل الاسم الكامل المسجل به طلب الانضمام على نفس الجهاز.</span></div><div class="dashboard-lookup"><input id="artisanNameLookup" type="text" placeholder="الاسم الكامل / Nom complet" aria-label="Nom artisan"><button class="primary" id="lookupArtisan" type="button" data-ar="عرض الطلبات" data-fr="Voir les demandes">عرض الطلبات</button></div><div id="artisanOrders" class="dashboard-orders"><div class="dashboard-empty" data-ar="أدخل اسمك لعرض الطلبات المرتبطة بملفك التجريبي." data-fr="Entrez votre nom pour afficher les demandes liées à votre profil de démonstration.">أدخل اسمك لعرض الطلبات المرتبطة بملفك التجريبي.</div></div></div>
-  <p class="dashboard-disclaimer" data-ar="تنبيه: هاد اللوحة تجريبية ومحلية. الطلبات ما كتوصّلش للحرفي وما كتتشاركش بين الأجهزة حتى نربطو قاعدة بيانات وحسابات آمنة." data-fr="Attention : cet espace est local et expérimental. Les demandes ne sont pas envoyées aux artisans ni partagées entre appareils avant la mise en place d’une base de données et de comptes sécurisés.">تنبيه: هاد اللوحة تجريبية ومحلية. الطلبات ما كتوصّلش للحرفي وما كتتشاركش بين الأجهزة حتى نربطو قاعدة بيانات وحسابات آمنة.</p>
+  <div class="dashboard-panel" id="customerPanel"><div class="dashboard-intro"><b data-ar="طلباتي كزبون" data-fr="Mes demandes client">طلباتي كزبون</b><span data-ar="سجل الدخول بحساب الزبون لعرض جميع طلباتك." data-fr="Connectez-vous à votre compte client pour voir vos demandes.">دخل نفس رقم الهاتف اللي استعملتي فطلب الخدمة.</span></div><div class="dashboard-lookup"><input id="customerPhone" type="hidden"><button class="primary" id="lookupCustomer" type="button" data-ar="عرض طلباتي" data-fr="Voir mes demandes">عرض طلباتي</button></div><div id="customerOrders" class="dashboard-orders"><div class="dashboard-empty" data-ar="سجل الدخول ثم اضغط عرض طلباتي." data-fr="Connectez-vous puis cliquez sur Voir mes demandes.">أدخل رقم الهاتف لعرض الطلبات المسجلة على هذا الجهاز.</div></div></div>
+  <div class="dashboard-panel hidden" id="artisanPanel"><div class="dashboard-intro"><b data-ar="فضاء الحرفي" data-fr="Espace artisan">فضاء الحرفي</b><span data-ar="سجل الدخول بحساب الحرفي لعرض الطلبات المطابقة لمهنتك ومدينتك." data-fr="Connectez-vous pour voir les demandes correspondant à votre métier et votre ville.">دخل الاسم الكامل المسجل به طلب الانضمام على نفس الجهاز.</span></div><div class="dashboard-lookup"><input id="artisanNameLookup" type="hidden"><button class="primary" id="lookupArtisan" type="button" data-ar="عرض الطلبات" data-fr="Voir les demandes">عرض الطلبات</button></div><div id="artisanOrders" class="dashboard-orders"><div class="dashboard-empty" data-ar="سجل الدخول كحرفي مفعل لعرض الطلبات المناسبة." data-fr="Connectez-vous avec un compte artisan activé pour voir les demandes.">أدخل اسمك لعرض الطلبات المرتبطة بملفك التجريبي.</div></div></div>
+  <p class="dashboard-disclaimer" data-ar="الطلبات محفوظة في Supabase. الحرفيون لا يرون إلا الطلبات المطابقة لمهنتهم ومدينتهم، وبعد تفعيل حسابهم." data-fr="Les demandes sont enregistrées dans Supabase. Les artisans ne voient que les demandes correspondant à leur métier et leur ville, après activation de leur compte.">تنبيه: هاد اللوحة تجريبية ومحلية. الطلبات ما كتوصّلش للحرفي وما كتتشاركش بين الأجهزة حتى نربطو قاعدة بيانات وحسابات آمنة.</p>
 </section>
 <section class="pro" id="artisan"><div><span class="tag" data-ar="للحرفيين والمهنيين" data-fr="Pour les artisans">للحرفيين والمهنيين</span><h2 data-ar="خدمتك تستاهل توصل لناس أكثر." data-fr="Faites connaître votre savoir-faire.">خدمتك تستاهل توصل لناس أكثر.</h2><p data-ar="أنشئ ملفك المهني، عرف الناس بخدماتك، وخلي الزبناء يلقاوك بسهولة." data-fr="Créez votre profil professionnel et permettez aux clients de vous trouver facilement.">أنشئ ملفك المهني، عرف الناس بخدماتك، وخلي الزبناء يلقاوك بسهولة.</p><button class="primary" id="joinPro" data-ar="سجل كحرفي مجانا" data-fr="Inscription artisan gratuite">سجل كحرفي مجانا</button></div><div style="font-size:65px">🛠️</div></section>
 </main><section class="how" id="how"><div class="wrap"><span class="tag" data-ar="بكل بساطة" data-fr="Tout simplement">بكل بساطة</span><h2 data-ar="ثلاث خطوات، والخدمة عند بابك." data-fr="Trois étapes pour trouver votre artisan.">ثلاث خطوات، والخدمة عند بابك.</h2><div class="steps"><div class="step"><strong>01</strong><h3 data-ar="اختار الخدمة" data-fr="Choisissez un service">اختار الخدمة</h3><p data-ar="حدد شنو محتاج واكتب المدينة ديالك." data-fr="Sélectionnez le service et votre ville.">حدد شنو محتاج واكتب المدينة ديالك.</p></div><div class="step"><strong>02</strong><h3 data-ar="تواصل مع الحرفي" data-fr="Contactez l’artisan">تواصل مع الحرفي</h3><p data-ar="شوف المعلومات وقدم طلبك مباشرة." data-fr="Consultez le profil et envoyez une demande.">شوف المعلومات وقدم طلبك مباشرة.</p></div><div class="step"><strong>03</strong><h3 data-ar="اتفق على الخدمة" data-fr="Confirmez le service">اتفق على الخدمة</h3><p data-ar="ناقش التفاصيل والثمن مباشرة مع المهني." data-fr="Convenez des détails et du prix avec le professionnel.">ناقش التفاصيل والثمن مباشرة مع المهني.</p></div></div></div></section>
@@ -322,11 +322,32 @@ $('#modalForm').onsubmit=async e=>{
   alert(t("مرحبا بك في KHIDMA!","Bienvenue sur KHIDMA !"));
   return;
  }
- let key=kind==="request"?"khidma_demo_requests":"khidma_demo_artisans";
+ if(kind==="request"){
+  if(!supabaseClient){alert(t("خدمة الطلبات غير متاحة حالياً.","Le service des demandes est indisponible."));return;}
+  $('#submitBtn').disabled=true;
+  try{
+   const {data:authData,error:authError}=await supabaseClient.auth.getUser();
+   if(authError||!authData.user){alert(t("خاصك تسجل الدخول قبل إرسال الطلب.","Connectez-vous avant d’envoyer une demande."));$('#submitBtn').disabled=false;loginForm();return;}
+   const {data:profile,error:profileError}=await supabaseClient.from("profiles").select("role").eq("id",authData.user.id).single();
+   if(profileError||!profile||profile.role!=="customer"){alert(t("إرسال الطلب متاح لحساب الزبون فقط. سجل الدخول بحساب زبون.","Seuls les comptes clients peuvent envoyer une demande."));$('#submitBtn').disabled=false;return;}
+   const {error}=await supabaseClient.from("service_requests").insert({
+    customer_id:authData.user.id,service:data.service.trim(),city:data.city.trim(),
+    address:data.address.trim(),phone:data.phone.trim(),preferred_time:data.preferred_time.trim()||null,
+    details:data.details.trim(),status:"new"
+   });
+   if(error)throw error;
+   $('#modal').classList.remove('open');e.target.reset();
+   alert(t("توصلنا بطلبك وتْسجّل فالحساب ديالك بنجاح. الحرفيون النشيطون المطابقون للخدمة والمدينة يقدرو يشوفوه.","Votre demande a été enregistrée. Les artisans actifs correspondant au service et à la ville peuvent la consulter."));
+   await lookupCustomerOrders();
+  }catch(err){alert(t("ما قدرناش نسجلو الطلب: ","Impossible d’enregistrer la demande : ")+(err.message||"Unknown error"));}
+  finally{$('#submitBtn').disabled=false;}
+  return;
+ }
+ let key="khidma_demo_artisans";
  let saved=JSON.parse(localStorage.getItem(key)||"[]");
  saved.push({...data,requestId:"KH-"+Date.now(),status:"new",createdAt:new Date().toISOString()});
  localStorage.setItem(key,JSON.stringify(saved));$('#modal').classList.remove('open');
- alert(kind==="request"?t("تسجل الطلب التجريبي بنجاح على هذا الجهاز فقط. مازال ما توصل حتى حرفي به.","Demande de démonstration enregistrée sur cet appareil uniquement. Aucun artisan ne l’a reçue.") : t("تسجل طلب الانضمام التجريبي. مازال الملف ما تنشرش.","Inscription de démonstration enregistrée. Le profil n’est pas encore publié."));
+ alert(t("تسجل طلب الانضمام التجريبي. مازال الملف ما تنشرش.","Inscription de démonstration enregistrée. Le profil n’est pas encore publié."));
  e.target.reset();
 };
 if(supabaseClient){
@@ -341,18 +362,60 @@ if(supabaseClient){
 });
  refreshAuthButton();
 }
-$('#lang').onclick=()=>{lang=lang==="ar"?"fr":"ar";document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";$('#lang').textContent=lang==="ar"?"FR":"العربية";document.querySelectorAll('[data-ar]').forEach(el=>{el.innerHTML=el.dataset[lang];});$('#q').placeholder=t("شنو الخدمة اللي كتقلب عليها؟","Quel service recherchez-vous ?");$('#city').placeholder=t("المدينة (مثلاً طنجة)","Ville (ex. Tanger)");$('#customerPhone').placeholder=t("رقم الهاتف المستعمل فالطلب","Téléphone utilisé pour la demande");$('#artisanNameLookup').placeholder=t("الاسم الكامل","Nom complet");render();};
+$('#lang').onclick=()=>{lang=lang==="ar"?"fr":"ar";document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";$('#lang').textContent=lang==="ar"?"FR":"العربية";document.querySelectorAll('[data-ar]').forEach(el=>{el.innerHTML=el.dataset[lang];});$('#q').placeholder=t("شنو الخدمة اللي كتقلب عليها؟","Quel service recherchez-vous ?");$('#city').placeholder=t("المدينة (مثلاً طنجة)","Ville (ex. Tanger)");render();};
 
 $('#quickFind').onclick=()=>{const job=$('#quickJob').value;const city=$('#quickCity').value.trim();selectedJob=job;$('#q').value=job;$('#city').value=city||'طنجة';document.querySelectorAll('.card').forEach(c=>c.classList.toggle('active',!!job&&c.dataset.name===job));render();$('#artisans').scrollIntoView({behavior:'smooth'});};
 
-function readDemoRequests(){try{return JSON.parse(localStorage.getItem("khidma_demo_requests")||"[]")}catch(e){return []}}
-function readDemoArtisans(){try{return JSON.parse(localStorage.getItem("khidma_demo_artisans")||"[]")}catch(e){return []}}
 function statusLabel(status){const labels={new:t("جديد","Nouveau"),accepted:t("مقبول","Accepté"),completed:t("مكتمل","Terminé"),rejected:t("مرفوض","Refusé")};return labels[status]||labels.new}
 function statusClass(status){return ["accepted","completed","rejected"].includes(status)?status:""}
-function orderCard(o,index,mode){const title=o.service||t("طلب خدمة","Demande de service");const who=mode==="customer"?(o.artisan||"—"):(o.phone||"—");const status=statusLabel(o.status);const date=o.createdAt?new Date(o.createdAt).toLocaleDateString(lang==="ar"?"ar-MA":"fr-FR"):"—";return `<article class="order-card"><div class="order-top"><strong>${title} · ${o.requestId||"KH-demo"}</strong><span class="order-status ${statusClass(o.status)}">${status}</span></div><div class="order-meta">${mode==="customer"?t("الحرفي: ","Artisan : "):t("هاتف الزبون: ","Téléphone client : ")}${who}<br>${t("المدينة: ","Ville : ")}${o.city||"—"} · ${t("التاريخ: ","Date : ")}${date}<br>${t("العنوان: ","Adresse : ")}${o.address||"—"}<br>${t("التفاصيل: ","Détails : ")}${o.details||"—"}</div>${mode==="artisan"?`<div class="order-actions"><button class="light" type="button" onclick="changeDemoStatus('${o.requestId}','accepted')">${t("قبول","Accepter")}</button><button class="light" type="button" onclick="changeDemoStatus('${o.requestId}','rejected')">${t("رفض","Refuser")}</button><button class="primary" type="button" onclick="changeDemoStatus('${o.requestId}','completed')">${t("إتمام الخدمة","Terminer")}</button></div>`:""}</article>`}
-function changeDemoStatus(id,status){const all=readDemoRequests();const item=all.find(x=>x.requestId===id);if(!item)return;item.status=status;localStorage.setItem("khidma_demo_requests",JSON.stringify(all));lookupArtisanOrders()}
-function lookupCustomerOrders(){const phone=$("#customerPhone").value.trim();const target=$("#customerOrders");if(!phone){target.innerHTML=`<div class="dashboard-empty">${t("دخل رقم الهاتف أولاً.","Saisissez d’abord votre numéro de téléphone.")}</div>`;return}const rows=readDemoRequests().filter(x=>x.phone===phone);target.innerHTML=rows.length?rows.map((o,i)=>orderCard(o,i,"customer")).join(""):`<div class="dashboard-empty">${t("ما لقيناش طلبات بهاد الرقم فهاد الجهاز.","Aucune demande trouvée pour ce numéro sur cet appareil.")}</div>`}
-function lookupArtisanOrders(){const name=$("#artisanNameLookup").value.trim();const target=$("#artisanOrders");if(!name){target.innerHTML=`<div class="dashboard-empty">${t("دخل الاسم الكامل أولاً.","Saisissez d’abord votre nom complet.")}</div>`;return}const registrations=readDemoArtisans();const registered=registrations.some(x=>(x.name||"").trim().toLowerCase()===name.toLowerCase());const rows=readDemoRequests().filter(x=>(x.artisan||"").trim().toLowerCase()===name.toLowerCase());target.innerHTML=(registered?`<div class="dashboard-empty">${t("طلب الانضمام ديالك مسجل تجريبياً على هاد الجهاز.","Votre inscription artisan est enregistrée en mode démo sur cet appareil.")}</div>`:"")+ (rows.length?rows.map((o,i)=>orderCard(o,i,"artisan")).join(""):`<div class="dashboard-empty">${t("ما كاين حتى طلب مرتبط بهاد الاسم على هاد الجهاز.","Aucune demande associée à ce nom sur cet appareil.")}</div>`)}
+function safeText(value){return String(value??"—").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+function orderCard(o,mode){
+ const title=safeText(o.service||t("طلب خدمة","Demande de service"));
+ const who=mode==="customer"?(o.artisan_id?t("حرفي معيّن","Artisan assigné"):t("في انتظار حرفي","En attente d’un artisan")):safeText(o.phone);
+ const status=statusLabel(o.status),date=o.created_at?new Date(o.created_at).toLocaleDateString(lang==="ar"?"ar-MA":"fr-FR"):"—";
+ const actions=mode==="artisan"&&o.status==="new"&&!o.artisan_id?'<div class="order-actions"><button class="primary" type="button" onclick="claimRequest(\''+o.id+'\')">'+t("قبول الطلب","Accepter la demande")+'</button></div>':"";
+ return '<article class="order-card"><div class="order-top"><strong>'+title+'</strong><span class="order-status '+statusClass(o.status)+'">'+status+'</span></div><div class="order-meta">'+(mode==="customer"?t("الحالة: ","Statut : "):t("هاتف الزبون: ","Téléphone client : "))+who+'<br>'+t("المدينة: ","Ville : ")+safeText(o.city)+' · '+t("التاريخ: ","Date : ")+date+'<br>'+t("العنوان: ","Adresse : ")+safeText(o.address)+'<br>'+t("الوقت المناسب: ","Disponibilité : ")+safeText(o.preferred_time||"—")+'<br>'+t("التفاصيل: ","Détails : ")+safeText(o.details)+'</div>'+actions+'</article>';
+}
+async function currentUserAndRole(){
+ if(!supabaseClient)return {error:t("Supabase غير متصل.","Supabase n’est pas connecté.")};
+ const {data,error}=await supabaseClient.auth.getUser();
+ if(error||!data.user)return {error:t("خاصك تسجل الدخول أولاً.","Vous devez d’abord vous connecter.")};
+ const {data:profile,error:profileError}=await supabaseClient.from("profiles").select("id,full_name,role").eq("id",data.user.id).single();
+ if(profileError||!profile)return {error:t("ما لقيناش الملف ديال الحساب. تأكد من إعداد auth_setup.sql في Supabase.","Profil introuvable. Vérifiez l’exécution de auth_setup.sql dans Supabase.")};
+ return {user:data.user,profile};
+}
+async function lookupCustomerOrders(){
+ const target=$("#customerOrders"),state=await currentUserAndRole();
+ if(state.error){target.innerHTML='<div class="dashboard-empty">'+safeText(state.error)+'</div>';return;}
+ if(state.profile.role!=="customer"){target.innerHTML='<div class="dashboard-empty">'+t("هاد الفضاء مخصص لحسابات الزبناء.","Cet espace est réservé aux clients.")+'</div>';return;}
+ target.innerHTML='<div class="dashboard-empty">'+t("كنحمّلو الطلبات...","Chargement des demandes...")+'</div>';
+ const {data,error}=await supabaseClient.from("service_requests").select("*").eq("customer_id",state.user.id).order("created_at",{ascending:false});
+ if(error){target.innerHTML='<div class="dashboard-empty">'+safeText(error.message)+'</div>';return;}
+ target.innerHTML=data.length?data.map(o=>orderCard(o,"customer")).join(""):'<div class="dashboard-empty">'+t("مازال ما عندك حتى طلب. اختار الخدمة اللي محتاج وقدم طلبك.","Vous n’avez pas encore de demande. Choisissez un service pour commencer.")+'</div>';
+}
+async function lookupArtisanOrders(){
+ const target=$("#artisanOrders"),state=await currentUserAndRole();
+ if(state.error){target.innerHTML='<div class="dashboard-empty">'+safeText(state.error)+'</div>';return;}
+ if(state.profile.role!=="artisan"){target.innerHTML='<div class="dashboard-empty">'+t("هاد الفضاء مخصص لحسابات الحرفيين.","Cet espace est réservé aux artisans.")+'</div>';return;}
+ const {data:artisan,error:artisanError}=await supabaseClient.from("artisan_profiles").select("profession,city,is_active").eq("user_id",state.user.id).single();
+ if(artisanError||!artisan){target.innerHTML='<div class="dashboard-empty">'+t("الملف المهني ديالك مازال ما تكوّنش.","Votre profil artisan n’est pas encore créé.")+'</div>';return;}
+ if(!artisan.is_active){target.innerHTML='<div class="dashboard-empty">'+t("حسابك الحرفي في انتظار تفعيل الإدارة. من بعد التفعيل غادي تبان ليك الطلبات المطابقة للمهنة والمدينة ديالك.","Votre compte artisan attend l’activation de l’administration. Les demandes correspondantes apparaîtront après activation.")+'</div>';return;}
+ target.innerHTML='<div class="dashboard-empty">'+t("كنحمّلو الطلبات...","Chargement des demandes...")+'</div>';
+ const {data,error}=await supabaseClient.from("service_requests").select("*").order("created_at",{ascending:false});
+ if(error){target.innerHTML='<div class="dashboard-empty">'+safeText(error.message)+'</div>';return;}
+ const rows=data.filter(o=>o.artisan_id===state.user.id||(o.artisan_id===null&&o.status==="new"&&o.city.trim().toLowerCase()===artisan.city.trim().toLowerCase()&&o.service.trim().toLowerCase()===artisan.profession.trim().toLowerCase()));
+ target.innerHTML=rows.length?rows.map(o=>orderCard(o,"artisan")).join(""):'<div class="dashboard-empty">'+t("ما كايناش طلبات جديدة مطابقة للمهنة والمدينة ديالك دابا.","Aucune nouvelle demande ne correspond à votre métier et votre ville pour le moment.")+'</div>';
+}
+async function claimRequest(id){
+ const state=await currentUserAndRole();
+ if(state.error){alert(state.error);return;}
+ const {data:artisan}=await supabaseClient.from("artisan_profiles").select("profession,city,is_active").eq("user_id",state.user.id).single();
+ if(!artisan||!artisan.is_active){alert(t("الحساب الحرفي غير مفعل بعد.","Votre compte artisan n’est pas encore activé."));return;}
+ const {error}=await supabaseClient.from("service_requests").update({artisan_id:state.user.id,status:"accepted"}).eq("id",id).is("artisan_id",null).eq("status","new");
+ if(error){alert(t("ما قدرناش نقبلو الطلب: ","Impossible d’accepter la demande : ")+error.message);return;}
+ alert(t("تم قبول الطلب وربطه بحسابك.","Demande acceptée et attribuée à votre compte."));
+ await lookupArtisanOrders();
+}
 $("#customerTab").onclick=()=>{$("#customerTab").classList.add("active");$("#artisanTab").classList.remove("active");$("#customerPanel").classList.remove("hidden");$("#artisanPanel").classList.add("hidden")};
 $("#artisanTab").onclick=()=>{$("#artisanTab").classList.add("active");$("#customerTab").classList.remove("active");$("#artisanPanel").classList.remove("hidden");$("#customerPanel").classList.add("hidden")};
 $("#lookupCustomer").onclick=lookupCustomerOrders;$("#lookupArtisan").onclick=lookupArtisanOrders;
