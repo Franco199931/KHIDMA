@@ -235,17 +235,27 @@ function render(){
  if(!artisansLoaded){$('#results').innerHTML='<div class="empty">'+t("كنحمّلو الحرفيين...","Chargement des artisans...")+'</div>';return;}
  if(artisanLoadError){$('#results').innerHTML='<div class="empty">'+t("تعذر تحميل الحرفيين. تأكد من تنفيذ ملف public_artisans.sql في Supabase ثم حدّث الصفحة.","Impossible de charger les artisans. Exécutez public_artisans.sql dans Supabase puis actualisez la page.")+'</div>';return;}
  const list=artisans.filter(a=>(!selectedJob||a.profession===selectedJob)&&(!city||String(a.city||"").toLowerCase().includes(city))&&(!q||(String(a.profession||"")+String(a.full_name||"")).toLowerCase().includes(q)));
- $('#results').innerHTML=list.length?list.map(a=>'<article class="artisan"><div class="artisan-top"><div class="avatar">🛠️</div><div><h3>'+safeText(a.full_name)+'</h3><div class="muted">'+safeText(a.profession)+' · '+safeText(a.city)+'</div></div></div><p class="muted">'+safeText(a.bio||t("لم يضف الحرفي وصفاً بعد.","Aucune description pour le moment."))+'</p><div class="muted">'+(a.starting_price!==null&&a.starting_price!==undefined?t("ابتداءً من ","À partir de ")+safeText(a.starting_price)+" "+t("درهم","MAD"):t("الثمن حسب الخدمة","Prix selon le service"))+'</div><div class="actions"><button class="primary" type="button" onclick="requestPublicArtisan(\''+safeText(a.artisan_id)+'\')">'+t("طلب الخدمة","Demander")+'</button><button class="light" type="button" onclick="profile(\''+safeText(a.artisan_id)+'\')">'+t("الملف","Profil")+'</button></div></article>').join(""):'<div class="empty">'+t("مازال ما كاين حتى حرفي مفعّل فهاد المدينة أو المهنة.","Aucun artisan actif ne correspond à cette ville ou ce métier.")+'</div>';
+ $('#results').innerHTML=list.length?list.map(a=>'<article class="artisan"><div class="artisan-top"><div class="avatar">🛠️</div><div><h3>'+safeText(a.full_name)+'</h3><div class="muted">'+safeText(a.profession)+' · '+safeText(a.city)+'</div></div></div><div class="stars">'+(Number(a.review_count)>0?'★ '+Number(a.average_rating).toFixed(1)+' / 5 · '+Number(a.review_count)+' '+t("تقييم","avis"):t("مازال بدون تقييم","Pas encore évalué"))+'</div><p class="muted">'+safeText(a.bio||t("لم يضف الحرفي وصفاً بعد.","Aucune description pour le moment."))+'</p><div class="muted">'+(a.starting_price!==null&&a.starting_price!==undefined?t("ابتداءً من ","À partir de ")+safeText(a.starting_price)+" "+t("درهم","MAD"):t("الثمن حسب الخدمة","Prix selon le service"))+'</div><div class="actions"><button class="primary" type="button" onclick="requestPublicArtisan(\''+safeText(a.artisan_id)+'\')">'+t("طلب الخدمة","Demander")+'</button><button class="light" type="button" onclick="profile(\''+safeText(a.artisan_id)+'\')">'+t("الملف","Profil")+'</button></div></article>').join(""):'<div class="empty">'+t("مازال ما كاين حتى حرفي مفعّل فهاد المدينة أو المهنة.","Aucun artisan actif ne correspond à cette ville ou ce métier.")+'</div>';
 }
 async function loadPublicArtisans(){
  if(!supabaseClient){artisanLoadError="Supabase unavailable";artisansLoaded=true;render();return;}
  const {data,error}=await supabaseClient.rpc("get_public_artisans");
  artisansLoaded=true;
  if(error){artisanLoadError=error.message;console.error("KHIDMA public artisan directory:",error.message);}
- else{artisanLoadError="";artisans=data||[];}
+ else{
+  artisanLoadError="";artisans=data||[];
+  const {data:stats, error:statsError}=await supabaseClient.rpc("get_artisan_review_stats");
+  if(statsError)console.warn("KHIDMA review stats:",statsError.message);
+  else{const byId=new Map((stats||[]).map(x=>[x.artisan_id,x]));artisans=artisans.map(a=>({...a,...(byId.get(a.artisan_id)||{average_rating:0,review_count:0})}));}
+ }
  render();
 }
 function requestPublicArtisan(id){const a=artisans.find(x=>x.artisan_id===id);if(a)requestService(a.profession,a.full_name);}
+function openReviewForm(requestId){
+ const fields='<input type="hidden" name="request_id" value="'+safeText(requestId)+'"><div class="field"><label>'+t("التقييم","Note")+'</label><select name="rating" required><option value="">'+t("اختار من 1 إلى 5","Choisir de 1 à 5")+'</option><option value="5">★★★★★ 5</option><option value="4">★★★★☆ 4</option><option value="3">★★★☆☆ 3</option><option value="2">★★☆☆☆ 2</option><option value="1">★☆☆☆☆ 1</option></select></div><div class="field"><label>'+t("تعليق (اختياري)","Commentaire (facultatif)")+'</label><textarea name="comment" maxlength="500" placeholder="'+t("شارك تجربتك مع الحرفي","Partagez votre expérience")+'"></textarea></div>';
+ openModal(t("تقييم الخدمة","Évaluer la prestation"),fields,"review");
+ $("#notice").textContent=t("قيّم الحرفي فقط بعد ما تكمل الخدمة. التقييم غادي يبان للناس في ملفه.","Évaluez l’artisan après la prestation. Votre avis sera visible sur son profil.");
+}
 document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{document.querySelectorAll('.card').forEach(x=>x.classList.remove('active'));c.classList.add('active');selectedJob=c.dataset.name;$('#q').value=selectedJob;render();$('#artisans').scrollIntoView({behavior:'smooth'});});
 $('#search').onclick=()=>{selectedJob="";document.querySelectorAll('.card').forEach(x=>x.classList.remove('active'));render();$('#artisans').scrollIntoView({behavior:'smooth'});};$('#q').oninput=render;$('#city').oninput=render;
 function openModal(title,fields,kind){$('#modalTitle').textContent=title;$('#formFields').innerHTML=fields;$('#modal').classList.add('open');$('#modalForm').dataset.kind=kind;$('#submitBtn').classList.remove('hidden');$('#notice').classList.remove('hidden');$('#cancel').textContent=t("إلغاء","Annuler");}
@@ -401,6 +411,21 @@ $('#modalForm').onsubmit=async e=>{
   await openPersonalSpace();
   return;
  }
+ if(kind==="review"){
+  if(!supabaseClient){alert(t("الخدمة غير متاحة حالياً.","Service indisponible."));return;}
+  $("#submitBtn").disabled=true;
+  try{
+   const {data:userData,error:userError}=await supabaseClient.auth.getUser();
+   if(userError||!userData.user)throw new Error(t("سجل الدخول أولاً.","Connectez-vous d’abord."));
+   const {error}=await supabaseClient.from("artisan_reviews").insert({request_id:data.request_id,customer_id:userData.user.id,rating:Number(data.rating),comment:data.comment.trim()||null});
+   if(error)throw error;
+   $("#modal").classList.remove("open");e.target.reset();
+   alert(t("شكراً! تم تسجيل تقييمك.","Merci ! Votre évaluation a été enregistrée."));
+   await lookupCustomerOrders();await loadPublicArtisans();
+  }catch(err){alert(t("تعذر إرسال التقييم: ","Impossible d’envoyer l’évaluation : ")+(err.message||""));}
+  finally{$("#submitBtn").disabled=false;}
+  return;
+ }
  if(kind==="request"){
   if(!supabaseClient){alert(t("خدمة الطلبات غير متاحة حالياً.","Le service des demandes est indisponible."));return;}
   $('#submitBtn').disabled=true;
@@ -459,7 +484,7 @@ function artisanPhoneLinks(phone){
  const tel=raw.replace(/[^0-9+]/g,"");
  return {tel,wa:/^212[5-7][0-9]{8}$/.test(wa)?wa:""};
 }
-function orderCard(o,mode,artisanContact=null){
+function orderCard(o,mode,artisanContact=null,hasReview=false){
  const title=safeText(o.service||t("طلب خدمة","Demande de service"));
  const who=mode==="customer"?(o.artisan_id?t("حرفي معيّن","Artisan assigné"):t("في انتظار حرفي","En attente d’un artisan")):safeText(o.phone);
  const status=statusLabel(o.status),date=o.created_at?new Date(o.created_at).toLocaleDateString(lang==="ar"?"ar-MA":"fr-FR"):"—";
@@ -467,7 +492,8 @@ function orderCard(o,mode,artisanContact=null){
  const phoneLinks=artisanContact?artisanPhoneLinks(artisanContact.artisan_phone):{tel:"",wa:""};
  const phoneActions=phoneLinks.tel?'<div class="contact-actions"><a href="tel:'+safeText(phoneLinks.tel)+'">'+t("اتصال","Appeler")+'</a>'+(phoneLinks.wa?'<a href="https://wa.me/'+phoneLinks.wa+'" target="_blank" rel="noopener noreferrer">'+t("واتساب","WhatsApp")+'</a>':"")+'</div>':"";
  const contact=mode==="customer"&&o.status==="accepted"&&o.artisan_id&&artisanContact?'<div class="artisan-contact"><strong>'+t("معلومات الحرفي","Coordonnées de l’artisan")+'</strong><br>'+t("الاسم: ","Nom : ")+safeText(artisanContact.artisan_name)+'<br>'+t("الهاتف: ","Téléphone : ")+safeText(artisanContact.artisan_phone)+'<br>'+t("المهنة: ","Métier : ")+safeText(artisanContact.artisan_profession)+phoneActions+'</div>':"";
- return '<article class="order-card"><div class="order-top"><strong>'+title+'</strong><span class="order-status '+statusClass(o.status)+'">'+status+'</span></div><div class="order-meta">'+(mode==="customer"?t("الحالة: ","Statut : "):t("هاتف الزبون: ","Téléphone client : "))+who+'<br>'+t("المدينة: ","Ville : ")+safeText(o.city)+' · '+t("التاريخ: ","Date : ")+date+'<br>'+t("العنوان: ","Adresse : ")+safeText(o.address)+'<br>'+t("الوقت المناسب: ","Disponibilité : ")+safeText(o.preferred_time||"—")+'<br>'+t("التفاصيل: ","Détails : ")+safeText(o.details)+'</div>'+contact+actions+'</article>';
+ const reviewAction=mode==="customer"&&o.status==="accepted"&&o.artisan_id?(hasReview?'<div class="order-actions"><span class="pill">'+t("تم إرسال التقييم","Évaluation envoyée")+'</span></div>':'<div class="order-actions"><button class="light" type="button" onclick="openReviewForm(\''+safeText(o.id)+'\')">★ '+t("قيّم الخدمة بعد إنجازها","Évaluer après la prestation")+'</button></div>'):"";
+ return '<article class="order-card"><div class="order-top"><strong>'+title+'</strong><span class="order-status '+statusClass(o.status)+'">'+status+'</span></div><div class="order-meta">'+(mode==="customer"?t("الحالة: ","Statut : "):t("هاتف الزبون: ","Téléphone client : "))+who+'<br>'+t("المدينة: ","Ville : ")+safeText(o.city)+' · '+t("التاريخ: ","Date : ")+date+'<br>'+t("العنوان: ","Adresse : ")+safeText(o.address)+'<br>'+t("الوقت المناسب: ","Disponibilité : ")+safeText(o.preferred_time||"—")+'<br>'+t("التفاصيل: ","Détails : ")+safeText(o.details)+'</div>'+contact+actions+reviewAction+'</article>';
 }
 async function currentUserAndRole(){
  if(!supabaseClient)return {error:t("Supabase غير متصل.","Supabase n’est pas connecté.")};
@@ -513,7 +539,10 @@ async function lookupCustomerOrders(){
  const {data:contacts,error:contactError}=await supabaseClient.rpc("get_my_assigned_artisan_contacts");
  if(contactError)console.error("KHIDMA artisan contact lookup:",contactError.message);
  const contactByRequest=new Map((contacts||[]).map(contact=>[contact.request_id,contact]));
- target.innerHTML=data.length?data.map(o=>orderCard(o,"customer",contactByRequest.get(o.id)||null)).join(""):'<div class="dashboard-empty">'+t("مازال ما عندك حتى طلب. اختار الخدمة اللي محتاج وقدم طلبك.","Vous n’avez pas encore de demande. Choisissez un service pour commencer.")+'</div>';
+ const {data:reviews,error:reviewsError}=await supabaseClient.from("artisan_reviews").select("request_id").eq("customer_id",state.user.id);
+ if(reviewsError)console.warn("KHIDMA customer reviews:",reviewsError.message);
+ const reviewedRequests=new Set((reviews||[]).map(review=>review.request_id));
+ target.innerHTML=data.length?data.map(o=>orderCard(o,"customer",contactByRequest.get(o.id)||null,reviewedRequests.has(o.id))).join(""):'<div class="dashboard-empty">'+t("مازال ما عندك حتى طلب. اختار الخدمة اللي محتاج وقدم طلبك.","Vous n’avez pas encore de demande. Choisissez un service pour commencer.")+'</div>';
  if(contactError&&data.some(o=>o.status==="accepted"&&o.artisan_id)){
   target.insertAdjacentHTML("afterbegin",'<div class="dashboard-empty">'+t("تعذر تحميل معلومات الحرفي حالياً. حدّث الصفحة وحاول مرة أخرى.","Impossible de charger les coordonnées de l’artisan. Actualisez la page et réessayez.")+'</div>');
  }
