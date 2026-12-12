@@ -220,6 +220,7 @@ $('#search').onclick=()=>{selectedJob="";document.querySelectorAll('.card').forE
 function openModal(title,fields,kind){$('#modalTitle').textContent=title;$('#formFields').innerHTML=fields;$('#modal').classList.add('open');$('#modalForm').dataset.kind=kind;$('#submitBtn').classList.remove('hidden');$('#notice').classList.remove('hidden');$('#cancel').textContent=t("إلغاء","Annuler");}
 function requestService(job,name){
 openModal(t("طلب خدمة","Demande de service"),`<div class="field"><label>${t("الخدمة","Service")}</label><input name="service" required value="${job}"></div><div class="field"><label>${t("الحرفي","Artisan")}</label><input name="artisan" value="${name}" readonly></div><div class="field"><label>${t("المدينة","Ville")}</label><input name="city" required value="${$("#city").value||"طنجة"}"></div><div class="field"><label>${t("رقم الهاتف","Téléphone")}</label><input name="phone" required type="tel" pattern="0[5-7][0-9]{8}" placeholder="06XXXXXXXX"></div><div class="field"><label>${t("عنوان الخدمة أو الحي","Adresse ou quartier")}</label><input name="address" required placeholder="${t("مثلاً: إيبيريا، طنجة","Ex. Iberia, Tanger")}"></div><div class="field"><label>${t("الوقت المناسب (اختياري)","Disponibilité (facultatif)")}</label><input name="preferred_time" type="text" placeholder="${t("مثلاً: غداً صباحاً","Ex. demain matin")}"></div><div class="field"><label>${t("وصف الخدمة","Description")}</label><textarea name="details" required></textarea></div>`,"request");
+ $('#notice').textContent=t("سيتم حفظ الطلب في حسابك على KHIDMA. خاصك تسجل الدخول بحساب زبون قبل الإرسال.","Votre demande sera enregistrée dans votre compte KHIDMA. Connectez-vous avec un compte client avant l’envoi.");
 }
 function profile(name,job,city){
 const a=artisans.find(x=>x.name===name);if(!a)return;
@@ -411,8 +412,9 @@ async function claimRequest(id){
  if(state.error){alert(state.error);return;}
  const {data:artisan}=await supabaseClient.from("artisan_profiles").select("profession,city,is_active").eq("user_id",state.user.id).single();
  if(!artisan||!artisan.is_active){alert(t("الحساب الحرفي غير مفعل بعد.","Votre compte artisan n’est pas encore activé."));return;}
- const {error}=await supabaseClient.from("service_requests").update({artisan_id:state.user.id,status:"accepted"}).eq("id",id).is("artisan_id",null).eq("status","new");
+ const {data:claimed,error}=await supabaseClient.from("service_requests").update({artisan_id:state.user.id,status:"accepted"}).eq("id",id).is("artisan_id",null).eq("status","new").select("id").maybeSingle();
  if(error){alert(t("ما قدرناش نقبلو الطلب: ","Impossible d’accepter la demande : ")+error.message);return;}
+ if(!claimed){alert(t("هاد الطلب تقبل من طرف حرفي آخر أو ما بقاش متاح.","Cette demande a déjà été prise ou n’est plus disponible."));await lookupArtisanOrders();return;}
  alert(t("تم قبول الطلب وربطه بحسابك.","Demande acceptée et attribuée à votre compte."));
  await lookupArtisanOrders();
 }
