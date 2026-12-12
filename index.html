@@ -308,8 +308,9 @@ async function refreshAuthButton(){
  const {data:{session}}=await supabaseClient.auth.getSession();
  const loginBtn=$("#loginBtn"),headerLogout=$("#headerLogout"),joinCustomer=$("#join"),joinArtisan=$("#joinArtisanTop");
  if(session){
-  const {data:profile}=await supabaseClient.from("profiles").select("full_name").eq("id",session.user.id).maybeSingle();
-  loginBtn.textContent=profile?.full_name||session.user.email||t("حسابي","Mon compte");
+  const {data:profile}=await supabaseClient.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
+  const isArtisan=profile?.role==="artisan";
+  loginBtn.textContent=isArtisan?t("أنا حرفي","Je suis artisan"):t("أنا زبون","Je suis client");
   loginBtn.title=t("فتح فضائك الشخصي","Ouvrir votre espace personnel");
   loginBtn.onclick=()=>$("#dashboard").scrollIntoView({behavior:"smooth",block:"start"});
   headerLogout.classList.remove("hidden");joinCustomer.classList.add("hidden");joinArtisan.classList.add("hidden");
