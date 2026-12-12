@@ -241,11 +241,22 @@ function joinForm(role="customer"){
  $('#submitBtn').textContent=t("إنشاء الحساب","Créer le compte");
 }
 function loginForm(){
- const fields=`<div class="field"><label>Email</label><input name="email" type="email" autocomplete="email" required></div>
- <div class="field"><label>${t("كلمة المرور","Mot de passe")}</label><input name="password" type="password" autocomplete="current-password" required></div>`;
+ const fields=`<div class="field"><label>Email</label><input id="loginEmail" name="email" type="email" autocomplete="email" required></div>
+ <div class="field"><label>${t("كلمة المرور","Mot de passe")}</label><input name="password" type="password" autocomplete="current-password" required></div>
+ <div style="text-align:left;margin-top:8px"><button type="button" class="light" id="forgotPasswordLink" style="padding:7px 0;border:0;background:transparent;color:#1260c9">${t("نسيت كلمة المرور؟","Mot de passe oublié ?")}</button></div>`;
  openModal(t("تسجيل الدخول","Connexion"),fields,"auth_login");
  $('#notice').textContent=t("استعمل البريد الإلكتروني وكلمة المرور المسجلين في KHIDMA.","Utilisez l’e-mail et le mot de passe de votre compte KHIDMA.");
  $('#submitBtn').textContent=t("دخول","Se connecter");
+ $('#forgotPasswordLink').onclick=async()=>{
+  const email=$('#loginEmail').value.trim();
+  if(!email){alert(t("دخل البريد الإلكتروني أولاً.","Saisissez d’abord votre adresse e-mail."));return;}
+  if(!supabaseClient){alert(t("تعذر الاتصال بخدمة الحسابات.","Service de comptes indisponible."));return;}
+  $('#forgotPasswordLink').disabled=true;
+  const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});
+  $('#forgotPasswordLink').disabled=false;
+  if(error){alert(error.message);return;}
+  alert(t("رسلنا لك رابط إعادة تعيين كلمة المرور. تفقد البريد الوارد وملف Spam.","Un lien de réinitialisation a été envoyé. Vérifiez votre boîte de réception et les spams."));
+ };
 }
 async function refreshAuthButton(){
  if(!supabaseClient)return;
@@ -284,6 +295,23 @@ $('#modalForm').onsubmit=async e=>{
   else alert(t("تم إنشاء الحساب. افتح بريدك الإلكتروني واضغط على رابط التأكيد، ثم سجل الدخول.","Compte créé. Consultez votre e-mail pour confirmer l’adresse, puis connectez-vous."));
   return;
  }
+ if(kind==="auth_forgot"){
+  if(!supabaseClient){alert(t("تعذر الاتصال بخدمة الحسابات.","Service de comptes indisponible."));return;}
+  const {error}=await supabaseClient.auth.resetPasswordForEmail(data.email.trim(),{redirectTo:window.location.origin+window.location.pathname});
+  if(error){alert(error.message);return;}
+  alert(t("رسلنا لك رابط إعادة تعيين كلمة المرور. تفقد البريد الوارد وملف Spam.","Un lien de réinitialisation a été envoyé. Vérifiez votre boîte de réception et les spams."));
+  return;
+ }
+ if(kind==="auth_reset"){
+  if(!supabaseClient){alert(t("تعذر الاتصال بخدمة الحسابات.","Service de comptes indisponible."));return;}
+  $('#submitBtn').disabled=true;
+  const {error}=await supabaseClient.auth.updateUser({password:data.new_password});
+  $('#submitBtn').disabled=false;
+  if(error){alert(error.message);return;}
+  $('#modal').classList.remove('open');e.target.reset();await refreshAuthButton();
+  alert(t("تم تغيير كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول.","Mot de passe modifié. Vous pouvez maintenant vous connecter."));
+  return;
+ }
  if(kind==="auth_login"){
   if(!supabaseClient){alert(t("تعذر الاتصال بخدمة الحسابات.","Service de comptes indisponible."));return;}
   $('#submitBtn').disabled=true;
@@ -302,7 +330,15 @@ $('#modalForm').onsubmit=async e=>{
  e.target.reset();
 };
 if(supabaseClient){
- supabaseClient.auth.onAuthStateChange((_event,session)=>{$('#loginBtn').textContent=session?t('تسجيل الخروج','Déconnexion'):t('تسجيل الدخول','Connexion');});
+ supabaseClient.auth.onAuthStateChange((event,session)=>{
+ $('#loginBtn').textContent=session?t('تسجيل الخروج','Déconnexion'):t('تسجيل الدخول','Connexion');
+ if(event==="PASSWORD_RECOVERY"){
+  const fields=`<div class="field"><label>${t("كلمة المرور الجديدة","Nouveau mot de passe")}</label><input name="new_password" type="password" minlength="8" autocomplete="new-password" required></div>`;
+  openModal(t("تغيير كلمة المرور","Changer le mot de passe"),fields,"auth_reset");
+  $('#notice').textContent=t("اختار كلمة مرور جديدة من 8 أحرف على الأقل.","Choisissez un nouveau mot de passe de 8 caractères minimum.");
+  $('#submitBtn').textContent=t("حفظ كلمة المرور","Enregistrer le mot de passe");
+ }
+});
  refreshAuthButton();
 }
 $('#lang').onclick=()=>{lang=lang==="ar"?"fr":"ar";document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";$('#lang').textContent=lang==="ar"?"FR":"العربية";document.querySelectorAll('[data-ar]').forEach(el=>{el.innerHTML=el.dataset[lang];});$('#q').placeholder=t("شنو الخدمة اللي كتقلب عليها؟","Quel service recherchez-vous ?");$('#city').placeholder=t("المدينة (مثلاً طنجة)","Ville (ex. Tanger)");$('#customerPhone').placeholder=t("رقم الهاتف المستعمل فالطلب","Téléphone utilisé pour la demande");$('#artisanNameLookup').placeholder=t("الاسم الكامل","Nom complet");render();};
