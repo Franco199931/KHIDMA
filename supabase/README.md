@@ -10,6 +10,11 @@ KHIDMA uses Supabase Auth with **email + password** for customers and artisans. 
 4. Run `public_artisans.sql` to enable the homepage directory of approved artisans. It exposes only name, profession, city, bio, and starting price; phone numbers remain private.
 4. Keep artisan profiles inactive until you have reviewed and approved them. The public listing policy exposes only active artisan profiles.
 
+5. Run `admin_dashboard.sql` after the other scripts. The script grants the owner role only to the existing Auth account `omarrouas25@gmail.com`. If that account has not registered yet, create it first, then run the script again.
+6. Sign in with the owner account and open the personal space to use the administration dashboard. The owner can grant partner access only to an email that has already registered for KHIDMA. Partners can manage the dashboard but cannot grant or revoke partner access.
+7. Do not add admin status in frontend code or expose a service-role key. Admin permissions are enforced by database functions and Row Level Security.
+
+
 ## Authentication settings
 
 1. In Supabase → Authentication → Providers, make sure **Email** is enabled.
