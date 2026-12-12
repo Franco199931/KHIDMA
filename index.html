@@ -258,9 +258,14 @@ function joinForm(role="customer"){
  $('#notice').textContent=t("سيتم إنشاء حسابك في KHIDMA. قد يصلك رابط تأكيد عبر البريد الإلكتروني قبل تسجيل الدخول.","Votre compte KHIDMA sera créé. Un e-mail de confirmation peut être nécessaire avant la connexion.");
  $('#submitBtn').textContent=t("إنشاء الحساب","Créer le compte");
 }
+// Use delegated events for the login role chooser so the dynamically rendered buttons always respond.
+$('#formFields').addEventListener('click',e=>{
+ const choice=e.target.closest('[data-login-role]');
+ if(choice){e.preventDefault();loginForm(choice.dataset.loginRole);}
+});
 function loginForm(expectedRole=null){
  if(!expectedRole){
-  const choices=`<div class="field"><label>${t("اختار نوع الحساب للدخول","Choisissez votre espace de connexion")}</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px"><button type="button" class="primary" onclick="loginForm('customer')">${t("أنا زبون","Je suis client")}</button><button type="button" class="light" onclick="loginForm('artisan')">${t("أنا حرفي","Je suis artisan")}</button></div></div>`;
+  const choices=`<div class="field"><label>${t("اختار نوع الحساب للدخول","Choisissez votre espace de connexion")}</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px"><button type="button" class="primary" data-login-role="customer">${t("أنا زبون","Je suis client")}</button><button type="button" class="light" data-login-role="artisan">${t("أنا حرفي","Je suis artisan")}</button></div></div>`;
   openModal(t("تسجيل الدخول","Connexion"),choices,"auth_login_choice");
   $('#notice').textContent=t("اختار نوع الحساب ديالك قبل إدخال البريد الإلكتروني وكلمة المرور.","Choisissez votre type de compte avant de saisir vos identifiants.");
   $('#submitBtn').classList.add("hidden");
