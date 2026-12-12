@@ -496,6 +496,9 @@ async function openPersonalSpace(){
  $("#personalDetails").textContent=details.filter(Boolean).join(" · ");
  $("#personalAvatar").textContent=isArtisan?"🛠️":"👤";
  $("#customerTab").classList.toggle("active",!isArtisan);$("#artisanTab").classList.toggle("active",isArtisan);
+ // Display only the tab matching the signed-in account role.
+ $("#customerTab").classList.toggle("hidden",isArtisan);
+ $("#artisanTab").classList.toggle("hidden",!isArtisan);
  $("#customerPanel").classList.toggle("hidden",isArtisan);$("#artisanPanel").classList.toggle("hidden",!isArtisan);
  $("#dashboard").scrollIntoView({behavior:"smooth",block:"start"});
  if(isArtisan)await lookupArtisanOrders();else await lookupCustomerOrders();
