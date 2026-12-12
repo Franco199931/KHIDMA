@@ -226,9 +226,85 @@ const a=artisans.find(x=>x.name===name);if(!a)return;
 openModal(t("الملف المهني","Profil professionnel"),`<div class="profile-preview"><div class="profile-avatar">${a.emoji}</div><div><h3>${a.name}</h3><p>${a.job} · ${a.city}</p><span class="stars">★ ${a.rating} (${a.reviews} ${t("تقييم تجريبي","avis démo")})</span></div></div><div class="profile-facts"><div><small>${t("الخدمة","Service")}</small><b>${a.job}</b></div><div><small>${t("الثمن الإرشادي","Prix indicatif")}</small><b>${a.price}</b></div><div><small>${t("المدينة","Ville")}</small><b>${a.city}</b></div></div><p class="profile-description">${t("هذا ملف تجريبي للتوضيح. معلومات الاتصال والتقييمات الحقيقية ستظهر بعد تفعيل حسابات الحرفيين والتحقق منها.","Profil de démonstration. Les coordonnées et les avis réels seront affichés après activation et vérification des comptes artisans.")}</p><button type="button" class="primary profile-request" onclick="requestService('${a.job}','${a.name}')">${t("طلب الخدمة من هذا الحرفي","Demander ce service")}</button>`,"profile");
 $("#submitBtn").classList.add("hidden");$("#notice").classList.add("hidden");$("#cancel").textContent=t("إغلاق","Fermer");
 }
-function joinForm(){openModal(t("التسجيل كحرفي","Inscription artisan"),`<div class="field"><label>${t("الاسم الكامل","Nom complet")}</label><input name="name" required></div><div class="field"><label>${t("المهنة","Métier")}</label><select name="job"><option>كهربائي</option><option>سباك</option><option>صباغ</option><option>نجار</option><option>تنظيف</option><option>تكييف</option><option>أخرى</option></select></div><div class="field"><label>${t("المدينة","Ville")}</label><input name="city" required value="طنجة"></div><div class="field"><label>${t("رقم الهاتف","Téléphone")}</label><input name="phone" type="tel" required></div><div class="field"><label>${t("وصف الخدمات","Description des services")}</label><textarea name="details" required></textarea></div>`,"artisan");}
-$('#join').onclick=joinForm;$('#joinPro').onclick=joinForm;$('#joinBottom').onclick=joinForm;$('#loginBtn').onclick=()=>alert(t('تسجيل الدخول سيتفعل بعد ربط الحسابات.','La connexion sera activée après la mise en place des comptes.'));$('#close').onclick=$('#cancel').onclick=()=>$('#modal').classList.remove('open');
-$('#modalForm').onsubmit=e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target).entries());let kind=e.target.dataset.kind;if(kind==="profile")return;let key=kind==="request"?"khidma_demo_requests":"khidma_demo_artisans";let saved=JSON.parse(localStorage.getItem(key)||"[]");saved.push({...data,requestId:"KH-"+Date.now(),status:"new",createdAt:new Date().toISOString()});localStorage.setItem(key,JSON.stringify(saved));$('#modal').classList.remove('open');alert(kind==="request"?t("تسجل الطلب التجريبي بنجاح على هذا الجهاز فقط. مازال ما توصل حتى حرفي به.","Demande de démonstration enregistrée sur cet appareil uniquement. Aucun artisan ne l’a reçue.") : t("تسجل طلب الانضمام التجريبي. مازال الملف ما تنشرش.","Inscription de démonstration enregistrée. Le profil n’est pas encore publié."));e.target.reset();};
+function joinForm(role="customer"){
+ const artisan=role==="artisan";
+ const fields=`<input type="hidden" name="role" value="${role}">
+ <div class="field"><label>${t("الاسم الكامل","Nom complet")}</label><input name="full_name" autocomplete="name" required></div>
+ <div class="field"><label>Email</label><input name="email" type="email" autocomplete="email" required></div>
+ <div class="field"><label>${t("كلمة المرور (8 أحرف على الأقل)","Mot de passe (8 caractères minimum)")}</label><input name="password" type="password" minlength="8" autocomplete="new-password" required></div>
+ <div class="field"><label>${t("رقم الهاتف (اختياري)","Téléphone (facultatif)")}</label><input name="phone" type="tel" autocomplete="tel"></div>
+ ${artisan?`<div class="field"><label>${t("المهنة","Métier")}</label><select name="profession" required><option value="كهربائي">كهربائي</option><option value="سباك">سباك</option><option value="صباغ">صباغ</option><option value="نجار">نجار</option><option value="تنظيف">تنظيف</option><option value="تكييف">تكييف</option><option value="أخرى">أخرى</option></select></div>
+ <div class="field"><label>${t("المدينة","Ville")}</label><input name="city" required value="طنجة"></div>
+ <div class="field"><label>${t("وصف الخدمات","Description des services")}</label><textarea name="bio" required></textarea></div>`:""}`;
+ openModal(artisan?t("إنشاء حساب حرفي","Créer un compte artisan"):t("إنشاء حساب زبون","Créer un compte client"),fields,"auth_signup");
+ $('#notice').textContent=t("سيتم إنشاء حسابك في KHIDMA. قد يصلك رابط تأكيد عبر البريد الإلكتروني قبل تسجيل الدخول.","Votre compte KHIDMA sera créé. Un e-mail de confirmation peut être nécessaire avant la connexion.");
+ $('#submitBtn').textContent=t("إنشاء الحساب","Créer le compte");
+}
+function loginForm(){
+ const fields=`<div class="field"><label>Email</label><input name="email" type="email" autocomplete="email" required></div>
+ <div class="field"><label>${t("كلمة المرور","Mot de passe")}</label><input name="password" type="password" autocomplete="current-password" required></div>`;
+ openModal(t("تسجيل الدخول","Connexion"),fields,"auth_login");
+ $('#notice').textContent=t("استعمل البريد الإلكتروني وكلمة المرور المسجلين في KHIDMA.","Utilisez l’e-mail et le mot de passe de votre compte KHIDMA.");
+ $('#submitBtn').textContent=t("دخول","Se connecter");
+}
+async function refreshAuthButton(){
+ if(!supabaseClient)return;
+ const {data:{session}}=await supabaseClient.auth.getSession();
+ $('#loginBtn').textContent=session?t("تسجيل الخروج","Déconnexion"):t("تسجيل الدخول","Connexion");
+}
+$('#join').onclick=()=>joinForm("customer");
+$('#joinPro').onclick=()=>joinForm("artisan");
+$('#joinBottom').onclick=()=>joinForm("artisan");
+$('#loginBtn').onclick=async()=>{
+ if(!supabaseClient){alert(t("تعذر الاتصال بخدمة الحسابات. حاول لاحقاً.","Service de comptes indisponible. Réessayez plus tard."));return;}
+ const {data:{session}}=await supabaseClient.auth.getSession();
+ if(session){
+  const {error}=await supabaseClient.auth.signOut();
+  if(error)alert(error.message);else{await refreshAuthButton();alert(t("تم تسجيل الخروج.","Vous êtes déconnecté."));}
+ }else loginForm();
+};
+$('#close').onclick=$('#cancel').onclick=()=>$('#modal').classList.remove('open');
+$('#modalForm').onsubmit=async e=>{
+ e.preventDefault();
+ const data=Object.fromEntries(new FormData(e.target).entries());
+ const kind=e.target.dataset.kind;
+ if(kind==="profile")return;
+ if(kind==="auth_signup"){
+  if(!supabaseClient){alert(t("تعذر الاتصال بخدمة الحسابات. تحقق من إعدادات Supabase.","Connexion Supabase indisponible. Vérifiez la configuration."));return;}
+  $('#submitBtn').disabled=true;
+  const {data:result,error}=await supabaseClient.auth.signUp({
+   email:data.email.trim(),
+   password:data.password,
+   options:{data:{full_name:data.full_name.trim(),phone:data.phone.trim(),role:data.role,profession:data.profession||null,city:data.city||null,bio:data.bio||null}}
+  });
+  $('#submitBtn').disabled=false;
+  if(error){alert(error.message);return;}
+  $('#modal').classList.remove('open');e.target.reset();
+  if(result.session){await refreshAuthButton();alert(t("تم إنشاء الحساب وتسجيل الدخول بنجاح.","Compte créé et connecté avec succès."));}
+  else alert(t("تم إنشاء الحساب. افتح بريدك الإلكتروني واضغط على رابط التأكيد، ثم سجل الدخول.","Compte créé. Consultez votre e-mail pour confirmer l’adresse, puis connectez-vous."));
+  return;
+ }
+ if(kind==="auth_login"){
+  if(!supabaseClient){alert(t("تعذر الاتصال بخدمة الحسابات.","Service de comptes indisponible."));return;}
+  $('#submitBtn').disabled=true;
+  const {error}=await supabaseClient.auth.signInWithPassword({email:data.email.trim(),password:data.password});
+  $('#submitBtn').disabled=false;
+  if(error){alert(error.message);return;}
+  $('#modal').classList.remove('open');e.target.reset();await refreshAuthButton();
+  alert(t("مرحبا بك في KHIDMA!","Bienvenue sur KHIDMA !"));
+  return;
+ }
+ let key=kind==="request"?"khidma_demo_requests":"khidma_demo_artisans";
+ let saved=JSON.parse(localStorage.getItem(key)||"[]");
+ saved.push({...data,requestId:"KH-"+Date.now(),status:"new",createdAt:new Date().toISOString()});
+ localStorage.setItem(key,JSON.stringify(saved));$('#modal').classList.remove('open');
+ alert(kind==="request"?t("تسجل الطلب التجريبي بنجاح على هذا الجهاز فقط. مازال ما توصل حتى حرفي به.","Demande de démonstration enregistrée sur cet appareil uniquement. Aucun artisan ne l’a reçue.") : t("تسجل طلب الانضمام التجريبي. مازال الملف ما تنشرش.","Inscription de démonstration enregistrée. Le profil n’est pas encore publié."));
+ e.target.reset();
+};
+if(supabaseClient){
+ supabaseClient.auth.onAuthStateChange(()=>{refreshAuthButton();});
+ refreshAuthButton();
+}
 $('#lang').onclick=()=>{lang=lang==="ar"?"fr":"ar";document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";$('#lang').textContent=lang==="ar"?"FR":"العربية";document.querySelectorAll('[data-ar]').forEach(el=>{el.innerHTML=el.dataset[lang];});$('#q').placeholder=t("شنو الخدمة اللي كتقلب عليها؟","Quel service recherchez-vous ?");$('#city').placeholder=t("المدينة (مثلاً طنجة)","Ville (ex. Tanger)");$('#customerPhone').placeholder=t("رقم الهاتف المستعمل فالطلب","Téléphone utilisé pour la demande");$('#artisanNameLookup').placeholder=t("الاسم الكامل","Nom complet");render();};
 
 $('#quickFind').onclick=()=>{const job=$('#quickJob').value;const city=$('#quickCity').value.trim();selectedJob=job;$('#q').value=job;$('#city').value=city||'طنجة';document.querySelectorAll('.card').forEach(c=>c.classList.toggle('active',!!job&&c.dataset.name===job));render();$('#artisans').scrollIntoView({behavior:'smooth'});};
