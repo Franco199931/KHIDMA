@@ -7,6 +7,7 @@ KHIDMA uses Supabase Auth with **email + password** for customers and artisans. 
 1. In Supabase → SQL Editor, run `schema.sql` if you have not already created the application tables.
 2. Then run `auth_setup.sql`. This installs a database trigger that creates the matching `profiles` row whenever a new Auth user is created. For artisan accounts it also creates an inactive `artisan_profiles` row.
 3. Run `requests_access.sql` after the first two scripts. It updates request access rules so active artisans can see only new requests matching their profession and city, and can claim a matching request.
+4. Run `public_artisans.sql` to enable the homepage directory of approved artisans. It exposes only name, profession, city, bio, and starting price; phone numbers remain private.
 4. Keep artisan profiles inactive until you have reviewed and approved them. The public listing policy exposes only active artisan profiles.
 
 ## Authentication settings
@@ -24,7 +25,7 @@ KHIDMA uses Supabase Auth with **email + password** for customers and artisans. 
 - Customer service requests are inserted into `service_requests` and are tied to the signed-in customer account.
 - The customer dashboard reads requests from Supabase; no phone-number lookup or browser-local request storage is used for new requests.
 - Active artisans can read only new requests matching their approved profession and city. They can claim a matching request, which assigns it to their account and changes its status to `accepted`.
-- Artisan accounts remain inactive until manually approved. The public artisan cards on the homepage are still demonstration data; they are not yet a live directory of approved artisan accounts.
+- Artisan accounts remain inactive until manually approved. The homepage public artisan directory uses `get_public_artisans()` from `public_artisans.sql` and lists only approved active accounts.
 - Existing requests previously saved in browser `localStorage` are not migrated automatically.
 
 ## Security notes
