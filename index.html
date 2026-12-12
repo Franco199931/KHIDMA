@@ -417,7 +417,9 @@ $('#modalForm').onsubmit=async e=>{
   try{
    const {data:userData,error:userError}=await supabaseClient.auth.getUser();
    if(userError||!userData.user)throw new Error(t("سجل الدخول أولاً.","Connectez-vous d’abord."));
-   const {error}=await supabaseClient.from("artisan_reviews").insert({request_id:data.request_id,customer_id:userData.user.id,rating:Number(data.rating),comment:data.comment.trim()||null});
+   const {data:request,error:requestError}=await supabaseClient.from("service_requests").select("artisan_id,status").eq("id",data.request_id).eq("customer_id",userData.user.id).single();
+   if(requestError||!request||request.status!=="accepted"||!request.artisan_id)throw new Error(t("ما لقيناش حرفي مرتبط بهاد الطلب المقبول. حدّث الصفحة وحاول مرة أخرى.","Aucun artisan n’est associé à cette demande acceptée. Actualisez la page et réessayez."));
+   const {error}=await supabaseClient.from("artisan_reviews").insert({request_id:data.request_id,customer_id:userData.user.id,artisan_id:request.artisan_id,rating:Number(data.rating),comment:data.comment.trim()||null});
    if(error)throw error;
    $("#modal").classList.remove("open");e.target.reset();
    alert(t("شكراً! تم تسجيل تقييمك.","Merci ! Votre évaluation a été enregistrée."));
