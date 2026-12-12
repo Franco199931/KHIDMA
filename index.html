@@ -209,16 +209,25 @@ const supabaseClient = (window.supabase && window.KHIDMA_SUPABASE_CONFIG)
   ? window.supabase.createClient(window.KHIDMA_SUPABASE_CONFIG.url, window.KHIDMA_SUPABASE_CONFIG.publishableKey)
   : null;
 window.KHIDMA_SUPABASE = supabaseClient;
-const artisans=[
-{id:1,name:"يوسف المرابط",job:"كهربائي",city:"طنجة",rating:"4.9",reviews:28,price:"ابتداءً من 100 درهم",emoji:"⚡",phone:""},
-{id:2,name:"محمد العلوي",job:"سباك",city:"طنجة",rating:"4.8",reviews:19,price:"ابتداءً من 120 درهم",emoji:"🚰",phone:""},
-{id:3,name:"حمزة بنعيسى",job:"صباغ",city:"طنجة",rating:"4.7",reviews:14,price:"حسب مساحة العمل",emoji:"🖌️",phone:""},
-{id:4,name:"أمين الإدريسي",job:"نجار",city:"طنجة",rating:"4.9",reviews:31,price:"حسب الطلب",emoji:"🪚",phone:""},
-{id:5,name:"سعيد التازي",job:"تنظيف",city:"طنجة",rating:"4.6",reviews:12,price:"ابتداءً من 150 درهم",emoji:"✨",phone:""},
-{id:6,name:"إلياس بنعمر",job:"تكييف",city:"طنجة",rating:"4.8",reviews:22,price:"ابتداءً من 200 درهم",emoji:"❄️",phone:""}];
+let artisans=[],artisansLoaded=false,artisanLoadError="";
 let lang="ar",selectedJob="";
 const $=s=>document.querySelector(s), t=(ar,fr)=>lang==="ar"?ar:fr;
-function render(){let q=$('#q').value.trim().toLowerCase(),city=$('#city').value.trim().toLowerCase();let list=artisans.filter(a=>(!selectedJob||a.job===selectedJob)&&(!city||a.city.toLowerCase().includes(city))&&(!q||(a.job+a.name).toLowerCase().includes(q)));$('#results').innerHTML=list.length?list.map(a=>`<article class="artisan"><div class="artisan-top"><div class="avatar">${a.emoji}</div><div><h3>${a.name}</h3><div class="muted">${a.job} · ${a.city}</div></div></div><div class="stars">★ ${a.rating} <span class="muted">(${a.reviews} ${t("تقييم","avis")})</span></div><div class="muted">${a.price}</div><div class="actions"><button class="primary" onclick="requestService('${a.job}','${a.name}')">${t("طلب الخدمة","Demander")}</button><button class="light" onclick="profile('${a.name}','${a.job}','${a.city}')">${t("الملف","Profil")}</button></div></article>`).join(""):`<div class="empty">${t("ما لقيناش حرفيين مطابقين. جرّب مدينة أو خدمة أخرى.","Aucun artisan trouvé. Essayez une autre recherche.")}</div>`;}
+function render(){
+ const q=$('#q').value.trim().toLowerCase(),city=$('#city').value.trim().toLowerCase();
+ if(!artisansLoaded){$('#results').innerHTML='<div class="empty">'+t("كنحمّلو الحرفيين...","Chargement des artisans...")+'</div>';return;}
+ if(artisanLoadError){$('#results').innerHTML='<div class="empty">'+t("تعذر تحميل الحرفيين. تأكد من تنفيذ ملف public_artisans.sql في Supabase ثم حدّث الصفحة.","Impossible de charger les artisans. Exécutez public_artisans.sql dans Supabase puis actualisez la page.")+'</div>';return;}
+ const list=artisans.filter(a=>(!selectedJob||a.profession===selectedJob)&&(!city||String(a.city||"").toLowerCase().includes(city))&&(!q||(String(a.profession||"")+String(a.full_name||"")).toLowerCase().includes(q)));
+ $('#results').innerHTML=list.length?list.map(a=>'<article class="artisan"><div class="artisan-top"><div class="avatar">🛠️</div><div><h3>'+safeText(a.full_name)+'</h3><div class="muted">'+safeText(a.profession)+' · '+safeText(a.city)+'</div></div></div><p class="muted">'+safeText(a.bio||t("لم يضف الحرفي وصفاً بعد.","Aucune description pour le moment."))+'</p><div class="muted">'+(a.starting_price!==null&&a.starting_price!==undefined?t("ابتداءً من ","À partir de ")+safeText(a.starting_price)+" "+t("درهم","MAD"):t("الثمن حسب الخدمة","Prix selon le service"))+'</div><div class="actions"><button class="primary" type="button" onclick="requestPublicArtisan(\''+safeText(a.artisan_id)+'\')">'+t("طلب الخدمة","Demander")+'</button><button class="light" type="button" onclick="profile(\''+safeText(a.artisan_id)+'\')">'+t("الملف","Profil")+'</button></div></article>').join(""):'<div class="empty">'+t("مازال ما كاين حتى حرفي مفعّل فهاد المدينة أو المهنة.","Aucun artisan actif ne correspond à cette ville ou ce métier.")+'</div>';
+}
+async function loadPublicArtisans(){
+ if(!supabaseClient){artisanLoadError="Supabase unavailable";artisansLoaded=true;render();return;}
+ const {data,error}=await supabaseClient.rpc("get_public_artisans");
+ artisansLoaded=true;
+ if(error){artisanLoadError=error.message;console.error("KHIDMA public artisan directory:",error.message);}
+ else{artisanLoadError="";artisans=data||[];}
+ render();
+}
+function requestPublicArtisan(id){const a=artisans.find(x=>x.artisan_id===id);if(a)requestService(a.profession,a.full_name);}
 document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{document.querySelectorAll('.card').forEach(x=>x.classList.remove('active'));c.classList.add('active');selectedJob=c.dataset.name;$('#q').value=selectedJob;render();$('#artisans').scrollIntoView({behavior:'smooth'});});
 $('#search').onclick=()=>{selectedJob="";document.querySelectorAll('.card').forEach(x=>x.classList.remove('active'));render();$('#artisans').scrollIntoView({behavior:'smooth'});};$('#q').oninput=render;$('#city').oninput=render;
 function openModal(title,fields,kind){$('#modalTitle').textContent=title;$('#formFields').innerHTML=fields;$('#modal').classList.add('open');$('#modalForm').dataset.kind=kind;$('#submitBtn').classList.remove('hidden');$('#notice').classList.remove('hidden');$('#cancel').textContent=t("إلغاء","Annuler");}
@@ -226,10 +235,11 @@ function requestService(job,name){
 openModal(t("طلب خدمة","Demande de service"),`<div class="field"><label>${t("الخدمة","Service")}</label><input name="service" required value="${job}"></div><div class="field"><label>${t("الحرفي","Artisan")}</label><input name="artisan" value="${name}" readonly></div><div class="field"><label>${t("المدينة","Ville")}</label><input name="city" required value="${$("#city").value||"طنجة"}"></div><div class="field"><label>${t("رقم الهاتف","Téléphone")}</label><input name="phone" required type="tel" pattern="0[5-7][0-9]{8}" placeholder="06XXXXXXXX"></div><div class="field"><label>${t("عنوان الخدمة أو الحي","Adresse ou quartier")}</label><input name="address" required placeholder="${t("مثلاً: إيبيريا، طنجة","Ex. Iberia, Tanger")}"></div><div class="field"><label>${t("الوقت المناسب (اختياري)","Disponibilité (facultatif)")}</label><input name="preferred_time" type="text" placeholder="${t("مثلاً: غداً صباحاً","Ex. demain matin")}"></div><div class="field"><label>${t("وصف الخدمة","Description")}</label><textarea name="details" required></textarea></div>`,"request");
  $('#notice').textContent=t("سيتم حفظ الطلب في حسابك على KHIDMA. خاصك تسجل الدخول بحساب زبون قبل الإرسال.","Votre demande sera enregistrée dans votre compte KHIDMA. Connectez-vous avec un compte client avant l’envoi.");
 }
-function profile(name,job,city){
-const a=artisans.find(x=>x.name===name);if(!a)return;
-openModal(t("الملف المهني","Profil professionnel"),`<div class="profile-preview"><div class="profile-avatar">${a.emoji}</div><div><h3>${a.name}</h3><p>${a.job} · ${a.city}</p><span class="stars">★ ${a.rating} (${a.reviews} ${t("تقييم تجريبي","avis démo")})</span></div></div><div class="profile-facts"><div><small>${t("الخدمة","Service")}</small><b>${a.job}</b></div><div><small>${t("الثمن الإرشادي","Prix indicatif")}</small><b>${a.price}</b></div><div><small>${t("المدينة","Ville")}</small><b>${a.city}</b></div></div><p class="profile-description">${t("هذا ملف تجريبي للتوضيح. معلومات الاتصال والتقييمات الحقيقية ستظهر بعد تفعيل حسابات الحرفيين والتحقق منها.","Profil de démonstration. Les coordonnées et les avis réels seront affichés après activation et vérification des comptes artisans.")}</p><button type="button" class="primary profile-request" onclick="requestService('${a.job}','${a.name}')">${t("طلب الخدمة من هذا الحرفي","Demander ce service")}</button>`,"profile");
-$("#submitBtn").classList.add("hidden");$("#notice").classList.add("hidden");$("#cancel").textContent=t("إغلاق","Fermer");
+function profile(id){
+ const a=artisans.find(x=>x.artisan_id===id);if(!a)return;
+ const price=a.starting_price!==null&&a.starting_price!==undefined?safeText(a.starting_price)+" "+t("درهم","MAD"):t("حسب الخدمة","Selon le service");
+ openModal(t("الملف المهني","Profil professionnel"),'<div class="profile-preview"><div class="profile-avatar">🛠️</div><div><h3>'+safeText(a.full_name)+'</h3><p>'+safeText(a.profession)+' · '+safeText(a.city)+'</p></div></div><div class="profile-facts"><div><small>'+t("الخدمة","Service")+'</small><b>'+safeText(a.profession)+'</b></div><div><small>'+t("الثمن الإرشادي","Prix indicatif")+'</small><b>'+price+'</b></div><div><small>'+t("المدينة","Ville")+'</small><b>'+safeText(a.city)+'</b></div></div><p class="profile-description">'+safeText(a.bio||t("لم يضف الحرفي وصفاً بعد.","Aucune description pour le moment."))+'</p><button type="button" class="primary profile-request" onclick="requestPublicArtisan(\''+safeText(a.artisan_id)+'\')">'+t("طلب الخدمة من هذا الحرفي","Demander ce service")+'</button>',"profile");
+ $("#submitBtn").classList.add("hidden");$("#notice").classList.add("hidden");$("#cancel").textContent=t("إغلاق","Fermer");
 }
 function joinForm(role="customer"){
  const artisan=role==="artisan";
@@ -432,4 +442,5 @@ $("#artisanTab").onclick=()=>{$("#artisanTab").classList.add("active");$("#custo
 $("#lookupCustomer").onclick=lookupCustomerOrders;$("#lookupArtisan").onclick=lookupArtisanOrders;
 
 render();
+loadPublicArtisans();
 </script></body></html>
