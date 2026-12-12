@@ -42,11 +42,67 @@ nav a{font-size:13px;color:#526b7a}
 footer{background:#10384d}
 @media(max-width:850px){.hero{margin:0 -24px;padding:40px 24px 115px;gap:28px}.hero-stats{width:90%}}
 @media(max-width:540px){.hero{margin:0 -17px;padding:35px 20px 130px;grid-template-columns:1fr}.hero h1{font-size:42px}.photo{height:260px;width:82%;margin:0 auto}.hero-stats{width:94%;padding:12px 8px;bottom:18px;grid-template-columns:repeat(4,1fr)}.hero-stats strong{font-size:16px}.hero-stats small{font-size:9px}.hero-tags{justify-content:center}.hero-copy{text-align:center}.hero-copy .actions{justify-content:center}}
+
+/* KHIDMA original identity: practical local-service finder */
+:root{--g:#123f59;--lime:#ffbd59;--bg:#f7fafc;--muted:#627687;--ink:#173447}
+body{background:#f7fafc;color:#173447}
+header{background:#f7fafcf2;border-bottom-color:#e5edf2}
+.brand{color:#123f59}.brand b{background:#ffbd59;color:#123f59}
+nav a:hover{color:#e49a32}
+.primary{background:#123f59;box-shadow:0 8px 20px #123f5925}
+.primary:hover{background:#0b3046}
+.light{color:#123f59;border-color:#dce6ec}
+.hero-unique{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:1.08fr .92fr;gap:50px;align-items:center;margin:0 calc((1160px - 100vw)/2);padding:75px max(calc((100vw - 1080px)/2),7%) 78px;background:#123f59;min-height:485px;color:white}
+.hero-unique:before{content:"";position:absolute;z-index:-1;width:520px;height:520px;border:1px solid #ffffff18;border-radius:50%;left:-210px;top:-280px;box-shadow:0 0 0 55px #ffffff08,0 0 0 110px #ffffff05}
+.hero-unique:after{content:"";position:absolute;z-index:-1;width:260px;height:260px;border-radius:50%;right:37%;bottom:-190px;background:#ffbd5917}
+.hero-copy{max-width:570px;z-index:1}
+.hero-unique .tag{display:inline-flex;color:#ffcf85;background:#ffffff12;border:1px solid #ffffff26;border-radius:30px;padding:9px 15px}
+.hero-unique h1{font-size:clamp(42px,4.8vw,64px);line-height:1.22;color:#fff;margin:22px 0 17px;letter-spacing:-1px}
+.hero-unique h1 em{color:#ffc66f}
+.hero-unique .lead{color:#d4e1e9;max-width:520px;font-size:16px}
+.hero-points{display:flex;gap:20px;flex-wrap:wrap;margin-top:30px;color:#ffc66f;font-size:12px}
+.hero-points span{display:flex;align-items:center;gap:7px}.hero-points b{color:#e5edf2;font-weight:500}
+.quick-card{position:relative;z-index:2;background:#fff;color:#173447;padding:27px;border-radius:22px;width:min(100%,410px);justify-self:center;box-shadow:0 24px 70px #061f2d55;border:1px solid #e9f0f4}
+.quick-top{display:flex;align-items:center;gap:13px;margin-bottom:23px}.quick-top b{display:block;font-size:19px;color:#123f59}.quick-top small{display:block;color:#8293a0;margin-top:3px}
+.quick-icon{width:48px;height:48px;border-radius:15px;background:#fff3df;color:#bd7c20;display:grid;place-items:center;font-size:32px}
+.quick-card label{display:block;font-size:12px;font-weight:800;color:#536c7d;margin:14px 0 7px}
+.quick-card select,.quick-card input{width:100%;padding:14px 13px;border:1px solid #e2eaf0;border-radius:11px;background:#f9fbfc;color:#173447;font:14px Tajawal;outline:none}
+.quick-card select:focus,.quick-card input:focus{border-color:#e5ad54;box-shadow:0 0 0 3px #ffbd5928}
+.quick-card button{width:100%;margin-top:18px;background:#ffbd59;color:#173447;box-shadow:none}.quick-card button:hover{background:#f4ad3f}
+.quick-note{display:flex;gap:8px;align-items:center;color:#7a8d99;font-size:11px;margin-top:14px}.quick-note span:first-child{color:#16966b;font-weight:900}
+.hero-orbit{position:absolute;z-index:0;width:54px;height:54px;display:grid;place-items:center;border-radius:17px;background:#ffffff12;border:1px solid #ffffff20;font-size:23px}
+.orbit-a{right:4%;top:45px;transform:rotate(-12deg)}.orbit-b{left:43%;bottom:35px;transform:rotate(12deg)}
+.search{margin-top:25px;background:#fff;border-color:#e5edf2}
+.section h2,.how h2{color:#123f59}
+.card{background:#fff;border-color:#e4edf2}.card:hover,.card.active{border-color:#ffbd59}
+.ico{background:#fff4e2}.artisan{border-color:#e4edf2}.avatar{background:#eef5f8}
+.pill{background:#fff2dd;color:#9a681e}
+.how{background:#173f55}.pro{background:#fff3df;border-color:#f0dfc2}
+footer{background:#102f42}
+@media(max-width:850px){.hero-unique{margin:0 -24px;padding:55px 28px;grid-template-columns:1fr;gap:30px}.quick-card{width:min(100%,520px)}.hero-copy{max-width:650px}}
+@media(max-width:540px){.hero-unique{margin:0 -17px;padding:42px 20px;gap:26px}.hero-unique h1{font-size:43px}.hero-points{gap:12px}.hero-points span{font-size:11px}.quick-card{padding:21px;border-radius:17px}.orbit-a{right:8px;top:12px}.orbit-b{display:none}}
 </style></head>
 <body>
 <header><a class="brand" href="#"><b>K</b> KHIDMA.</a><nav><a href="#services" data-ar="الخدمات" data-fr="Services">الخدمات</a><a href="#artisans" data-ar="الحرفيون" data-fr="Artisans">الحرفيون</a><a href="#how" data-ar="كيف تعمل" data-fr="Comment ça marche">كيف تعمل</a></nav><button class="light" id="lang">FR</button></header>
 <main class="wrap">
-<section class="hero"><div class="hero-copy"><span class="tag" data-ar="— خدمتك أقرب —" data-fr="— Votre service, tout près —">— خدمتك أقرب —</span><h1 data-ar="الحرفي – العُقيل<br><em>بضغطة زر وادخُل</em>" data-fr="L’artisan idéal<br><em>à portée de clic</em>">الحرفي – العُقيل<br><em>بضغطة زر وادخُل</em></h1><p class="lead" data-ar="بقّار غلية المعمار عن مني كثر" data-fr="Trouvez rapidement le professionnel qu’il vous faut">بقّار غلية المعمار عن مني كثر</p><div class="hero-tags"><span>● سباكة</span><span>● الكهرباء</span><span>● الصباغة</span><span>● النجارة</span></div><div class="actions"><a class="btn primary" href="#services" data-ar="ابحث عن حرفي الآن" data-fr="Trouver un artisan">ابحث عن حرفي الآن</a><button class="light" id="heroJoin" data-ar="أنا حرفي +" data-fr="Je suis artisan +">أنا حرفي +</button></div></div><div class="photo"><img src="https://images.unsplash.com/photo-1621905251918-48416bd8575a?auto=format&fit=crop&w=1000&q=85" alt="حرفي يعمل"><div class="chip one">✓ <span data-ar="حرفي موثوق" data-fr="Artisan vérifié">حرفي موثوق</span></div><div class="chip two">★ 4.9 <span data-ar="تقييم الزبناء" data-fr="Avis clients">تقييم الزبناء</span></div></div><div class="hero-stats"><div><strong>23K+</strong><small data-ar="حرفي ومهني" data-fr="Artisans">حرفي ومهني</small></div><div><strong>85K+</strong><small data-ar="زبون وطلب" data-fr="Clients et demandes">زبون وطلب</small></div><div><strong>0%</strong><small data-ar="مصاريف التسجيل" data-fr="Frais d’inscription">مصاريف التسجيل</small></div><div><strong>★ 4.9</strong><small data-ar="تقييمات الزبناء" data-fr="Note clients">تقييمات الزبناء</small></div></div></section>
+<section class="hero hero-unique">
+<div class="hero-copy">
+<span class="tag" data-ar="KHIDMA · من الحومة للحومة" data-fr="KHIDMA · Près de chez vous">KHIDMA · من الحومة للحومة</span>
+<h1 data-ar="شي حاجة تصلحات؟<br><em>لقَى شكون يصلحها.</em>" data-fr="Un souci à régler ?<br><em>Trouvez la bonne personne.</em>">شي حاجة تصلحات؟<br><em>لقَى شكون يصلحها.</em></h1>
+<p class="lead" data-ar="ما تبقاش تقلب وتسول بزاف. اختار الخدمة والمدينة، شوف المهنيين المتاحين، وقارن قبل ما تتاصل." data-fr="Plus besoin de chercher partout. Choisissez un service et une ville, découvrez les professionnels et comparez avant de les contacter.">ما تبقاش تقلب وتسول بزاف. اختار الخدمة والمدينة، شوف المهنيين المتاحين، وقارن قبل ما تتاصل.</p>
+<div class="hero-points"><span>01 <b data-ar="اختار الخدمة" data-fr="Choisir">اختار الخدمة</b></span><span>02 <b data-ar="شوف المهنيين" data-fr="Comparer">شوف المهنيين</b></span><span>03 <b data-ar="تواصل مباشرة" data-fr="Contacter">تواصل مباشرة</b></span></div>
+</div>
+<div class="quick-card">
+<div class="quick-top"><span class="quick-icon">⌕</span><div><b data-ar="شنو محتاج اليوم؟" data-fr="De quoi avez-vous besoin ?">شنو محتاج اليوم؟</b><small data-ar="بدا البحث من هنا" data-fr="Commencez votre recherche ici">بدا البحث من هنا</small></div></div>
+<label for="quickJob" data-ar="نوع الخدمة" data-fr="Type de service">نوع الخدمة</label>
+<select id="quickJob"><option value="">جميع الخدمات</option><option value="كهربائي">كهربائي</option><option value="سباك">سباك</option><option value="صباغ">صباغ</option><option value="نجار">نجار</option><option value="تنظيف">تنظيف</option><option value="تكييف">تكييف</option></select>
+<label for="quickCity" data-ar="المدينة" data-fr="Ville">المدينة</label>
+<input id="quickCity" value="طنجة" placeholder="مثلاً: طنجة">
+<button class="primary" id="quickFind" data-ar="ورّيني الحرفيين ←" data-fr="Voir les artisans ←">ورّيني الحرفيين ←</button>
+<div class="quick-note"><span>✓</span><span data-ar="البحث مجاني، والتواصل مباشر مع المهني." data-fr="Recherche gratuite, contact direct avec le professionnel.">البحث مجاني، والتواصل مباشر مع المهني.</span></div>
+</div>
+<div class="hero-orbit orbit-a">⚡</div><div class="hero-orbit orbit-b">🔧</div>
+</section>
 <div class="search"><input id="q" placeholder="شنو الخدمة اللي كتقلب عليها؟"><input id="city" placeholder="المدينة (مثلاً طنجة)" value="طنجة"><button class="primary" id="search" data-ar="ابحث الآن" data-fr="Rechercher">ابحث الآن</button></div>
 <section class="section" id="services"><span class="tag" data-ar="خدمات لكل احتياج" data-fr="Des services pour vos besoins">خدمات لكل احتياج</span><h2 data-ar="شنو الخدمة اللي كتقلب عليها؟" data-fr="Quel service recherchez-vous ?">شنو الخدمة اللي كتقلب عليها؟</h2><div class="cards">
 <button class="card" data-name="كهربائي"><span class="ico">⚡</span><b data-ar="كهربائي" data-fr="Électricien">كهربائي</b><small data-ar="تركيب وإصلاح" data-fr="Installation et réparation">تركيب وإصلاح</small></button><button class="card" data-name="سباك"><span class="ico">🚰</span><b data-ar="سباك" data-fr="Plombier">سباك</b><small data-ar="الماء والتسريبات" data-fr="Eau et fuites">الماء والتسريبات</small></button><button class="card" data-name="صباغ"><span class="ico">🖌️</span><b data-ar="صباغ" data-fr="Peintre">صباغ</b><small data-ar="صباغة وديكور" data-fr="Peinture et déco">صباغة وديكور</small></button><button class="card" data-name="نجار"><span class="ico">🪚</span><b data-ar="نجار" data-fr="Menuisier">نجار</b><small data-ar="خشب وأثاث" data-fr="Bois et meubles">خشب وأثاث</small></button><button class="card" data-name="تنظيف"><span class="ico">✨</span><b data-ar="تنظيف" data-fr="Nettoyage">تنظيف</b><small data-ar="منازل ومكاتب" data-fr="Maisons et bureaux">منازل ومكاتب</small></button><button class="card" data-name="تكييف"><span class="ico">❄️</span><b data-ar="تكييف" data-fr="Climatisation">تكييف</b><small data-ar="تركيب وصيانة" data-fr="Installation et entretien">تركيب وصيانة</small></button></div></section>
@@ -75,5 +131,7 @@ function joinForm(){openModal(t("التسجيل كحرفي","Inscription artisan
 $('#join').onclick=joinForm;$('#heroJoin').onclick=joinForm;$('#close').onclick=$('#cancel').onclick=()=>$('#modal').classList.remove('open');
 $('#modalForm').onsubmit=e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target).entries());let kind=e.target.dataset.kind;let key=kind==="request"?"khidma_demo_requests":"khidma_demo_artisans";let saved=JSON.parse(localStorage.getItem(key)||"[]");saved.push({...data,createdAt:new Date().toISOString()});localStorage.setItem(key,JSON.stringify(saved));$('#modal').classList.remove('open');alert(kind==="request"?t("تم حفظ طلبك التجريبي على هذا الجهاز فقط.","Votre demande de démonstration a été enregistrée sur cet appareil uniquement.") : t("تم حفظ طلب التسجيل التجريبي. لم يتم نشر ملفك بعد.","Votre inscription de démonstration est enregistrée. Votre profil n’est pas encore publié."));e.target.reset();};
 $('#lang').onclick=()=>{lang=lang==="ar"?"fr":"ar";document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";$('#lang').textContent=lang==="ar"?"FR":"العربية";document.querySelectorAll('[data-ar]').forEach(el=>{el.innerHTML=el.dataset[lang];});$('#q').placeholder=t("شنو الخدمة اللي كتقلب عليها؟","Quel service recherchez-vous ?");$('#city').placeholder=t("المدينة (مثلاً طنجة)","Ville (ex. Tanger)");render();};
+
+$('#quickFind').onclick=()=>{const job=$('#quickJob').value;const city=$('#quickCity').value.trim();selectedJob=job;$('#q').value=job;$('#city').value=city||'طنجة';document.querySelectorAll('.card').forEach(c=>c.classList.toggle('active',!!job&&c.dataset.name===job));render();$('#artisans').scrollIntoView({behavior:'smooth'});};
 render();
 </script></body></html>
