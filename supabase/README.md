@@ -6,7 +6,8 @@ KHIDMA uses Supabase Auth with **email + password** for customers and artisans. 
 
 1. In Supabase → SQL Editor, run `schema.sql` if you have not already created the application tables.
 2. Then run `auth_setup.sql`. This installs a database trigger that creates the matching `profiles` row whenever a new Auth user is created. For artisan accounts it also creates an inactive `artisan_profiles` row.
-3. Keep artisan profiles inactive until you have reviewed and approved them. The public listing policy exposes only active artisan profiles.
+3. Run `requests_access.sql` after the first two scripts. It updates request access rules so active artisans can see only new requests matching their profession and city, and can claim a matching request.
+4. Keep artisan profiles inactive until you have reviewed and approved them. The public listing policy exposes only active artisan profiles.
 
 ## Authentication settings
 
@@ -20,8 +21,11 @@ KHIDMA uses Supabase Auth with **email + password** for customers and artisans. 
 - Email/password customer and artisan signup forms are connected to Supabase Auth.
 - Email/password sign-in and sign-out are connected.
 - A database trigger creates each user's private profile row; artisan signup also creates a pending/inactive artisan profile.
-- The existing demo service-request workflow and dashboard still use browser `localStorage`. They are **not yet connected** to `service_requests`.
-- The displayed artisan cards are still demonstration data. Real artisan discovery, request creation, and order dashboards are a later integration step.
+- Customer service requests are inserted into `service_requests` and are tied to the signed-in customer account.
+- The customer dashboard reads requests from Supabase; no phone-number lookup or browser-local request storage is used for new requests.
+- Active artisans can read only new requests matching their approved profession and city. They can claim a matching request, which assigns it to their account and changes its status to `accepted`.
+- Artisan accounts remain inactive until manually approved. The public artisan cards on the homepage are still demonstration data; they are not yet a live directory of approved artisan accounts.
+- Existing requests previously saved in browser `localStorage` are not migrated automatically.
 
 ## Security notes
 
