@@ -81,6 +81,16 @@ nav a:hover{color:#e49a32}
 footer{background:#102f42}
 @media(max-width:850px){.hero-unique{margin:0 -24px;padding:55px 28px;grid-template-columns:1fr;gap:30px}.quick-card{width:min(100%,520px)}.hero-copy{max-width:650px}}
 @media(max-width:540px){.hero-unique{margin:0 -17px;padding:42px 20px;gap:26px}.hero-unique h1{font-size:43px}.hero-points{gap:12px}.hero-points span{font-size:11px}.quick-card{padding:21px;border-radius:17px}.orbit-a{right:8px;top:12px}.orbit-b{display:none}}
+
+/* KHIDMA hero photo and balanced composition */
+.hero-unique{grid-template-columns:1.05fr .78fr .95fr;gap:24px}
+.hero-visual{height:340px;position:relative;align-self:center;border-radius:24px;overflow:hidden;border:5px solid #ffffff25;box-shadow:0 22px 50px #061f2d55;background:#214c63}
+.hero-visual img{width:100%;height:100%;display:block;object-fit:cover;object-position:center}
+.visual-caption{position:absolute;bottom:13px;right:13px;left:13px;padding:13px 15px;border-radius:14px;background:#0c2f45d9;color:white;backdrop-filter:blur(8px)}
+.visual-caption b,.visual-caption small{display:block}.visual-caption b{font-size:14px}.visual-caption small{font-size:11px;color:#d3e4ed;margin-top:3px}
+.quick-card{width:100%;padding:23px}
+@media(max-width:1050px){.hero-unique{grid-template-columns:1fr 1fr}.hero-visual{display:none}}
+@media(max-width:850px){.hero-unique{grid-template-columns:1fr}.hero-visual{display:block;width:min(100%,520px);height:280px;justify-self:center}.quick-card{width:min(100%,520px)}}
 </style></head>
 <body>
 <header><a class="brand" href="#"><b>K</b> KHIDMA.</a><nav><a href="#services" data-ar="الخدمات" data-fr="Services">الخدمات</a><a href="#artisans" data-ar="الحرفيون" data-fr="Artisans">الحرفيون</a><a href="#how" data-ar="كيف تعمل" data-fr="Comment ça marche">كيف تعمل</a></nav><button class="light" id="lang">FR</button></header>
@@ -88,10 +98,11 @@ footer{background:#102f42}
 <section class="hero hero-unique">
 <div class="hero-copy">
 <span class="tag" data-ar="KHIDMA · من الحومة للحومة" data-fr="KHIDMA · Près de chez vous">KHIDMA · من الحومة للحومة</span>
-<h1 data-ar="شي حاجة تصلحات؟<br><em>لقَى شكون يصلحها.</em>" data-fr="Un souci à régler ?<br><em>Trouvez la bonne personne.</em>">شي حاجة تصلحات؟<br><em>لقَى شكون يصلحها.</em></h1>
-<p class="lead" data-ar="ما تبقاش تقلب وتسول بزاف. اختار الخدمة والمدينة، شوف المهنيين المتاحين، وقارن قبل ما تتاصل." data-fr="Plus besoin de chercher partout. Choisissez un service et une ville, découvrez les professionnels et comparez avant de les contacter.">ما تبقاش تقلب وتسول بزاف. اختار الخدمة والمدينة، شوف المهنيين المتاحين، وقارن قبل ما تتاصل.</p>
+<h1 data-ar="خدمات الدار والصيانة<br><em>تلقاها بسهولة فـ KHIDMA.</em>" data-fr="Services maison & dépannage<br><em>trouvez le bon pro sur KHIDMA.</em>">شي حاجة تصلحات؟<br><em>لقَى شكون يصلحها.</em></h1>
+<p class="lead" data-ar="كل ما تحتاجه من خدمات الصيانة والإصلاح، جمعناه ليك فبلاصة وحدة. اختار المدينة والخدمة، واكتشف المهنيين القريبين منك." data-fr="Tous les services de maison et de dépannage au même endroit. Choisissez une ville et un métier, puis découvrez les professionnels près de chez vous.">ما تبقاش تقلب وتسول بزاف. اختار الخدمة والمدينة، شوف المهنيين المتاحين، وقارن قبل ما تتاصل.</p>
 <div class="hero-points"><span>01 <b data-ar="اختار الخدمة" data-fr="Choisir">اختار الخدمة</b></span><span>02 <b data-ar="شوف المهنيين" data-fr="Comparer">شوف المهنيين</b></span><span>03 <b data-ar="تواصل مباشرة" data-fr="Contacter">تواصل مباشرة</b></span></div>
 </div>
+<div class="hero-visual"><img src="https://images.unsplash.com/photo-1621905251918-48416bd8575a?auto=format&fit=crop&w=900&q=88" alt="Professionnel en intervention"><div class="visual-caption"><b data-ar="مهنيون من مدينتك" data-fr="Des pros près de chez vous">مهنيون من مدينتك</b><small data-ar="خدمات محلية، بخطوات بسيطة" data-fr="Des services locaux, simplement">خدمات محلية، بخطوات بسيطة</small></div></div>
 <div class="quick-card">
 <div class="quick-top"><span class="quick-icon">⌕</span><div><b data-ar="شنو محتاج اليوم؟" data-fr="De quoi avez-vous besoin ?">شنو محتاج اليوم؟</b><small data-ar="بدا البحث من هنا" data-fr="Commencez votre recherche ici">بدا البحث من هنا</small></div></div>
 <label for="quickJob" data-ar="نوع الخدمة" data-fr="Type de service">نوع الخدمة</label>
