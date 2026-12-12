@@ -65,6 +65,10 @@ drop policy if exists "khidma_admin_read_profiles" on public.profiles;
 create policy "khidma_admin_read_profiles" on public.profiles
 for select to authenticated using (public.is_khidma_admin());
 
+drop policy if exists "khidma_admin_read_artisans" on public.artisan_profiles;
+create policy "khidma_admin_read_artisans" on public.artisan_profiles
+for select to authenticated using (public.is_khidma_admin());
+
 drop policy if exists "khidma_admin_manage_artisans" on public.artisan_profiles;
 create policy "khidma_admin_manage_artisans" on public.artisan_profiles
 for update to authenticated
