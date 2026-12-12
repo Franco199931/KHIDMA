@@ -34,3 +34,15 @@ KHIDMA uses Supabase Auth with **email + password** for customers and artisans. 
 - The database trigger is responsible for creating profile rows; the browser does not receive elevated database credentials.
 - Never expose a Supabase `service_role` secret in frontend code.
 - Before production, add rate limiting/abuse protection, review account-role onboarding, and test with separate customer and artisan accounts.
+
+
+## Tangier live artisan map
+
+5. Run `tangier_live_map.sql` in Supabase after the existing schema and auth setup. It creates a private presence table and a customer-only RPC for online artisans in Tangier.
+
+- Add the map to the site using OpenStreetMap tiles and Leaflet (no map API key required).
+- An active artisan must explicitly press **Activer ma présence** and allow browser location access. The browser tab must remain open for location updates.
+- The map is restricted to Tangier coordinates and artisans whose approved profile city is Tanger/Tangier/طنجة.
+- Customer accounts can see current artisan markers; stale presence is hidden after two minutes. Artisans can stop sharing at any time.
+- Exact live locations are not exposed to anonymous visitors. Customers must sign in to see the live map.
+- Browser geolocation requires HTTPS; GitHub Pages provides HTTPS.
