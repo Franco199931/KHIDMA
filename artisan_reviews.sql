@@ -13,6 +13,9 @@ create table if not exists public.artisan_reviews (
 
 alter table public.artisan_reviews enable row level security;
 
+-- Table privileges (RLS policies above still control which rows can be accessed).
+grant select, insert on table public.artisan_reviews to authenticated;
+
 drop policy if exists "customers_read_own_artisan_reviews" on public.artisan_reviews;
 create policy "customers_read_own_artisan_reviews"
 on public.artisan_reviews for select
