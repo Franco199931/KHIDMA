@@ -1,26 +1,31 @@
-# KHIDMA — Supabase Phase 3 setup
+# KHIDMA — Supabase setup
 
-This repository is currently a static GitHub Pages prototype. The existing demo still stores requests in the browser's localStorage. These files prepare the secure database layer; they do not claim a live Supabase connection.
+KHIDMA uses Supabase Auth with **email + password** for customers and artisans. The browser uses only the project's publishable key; never expose a service-role secret.
 
-## Included
-- `schema.sql`: profiles, public artisan cards, service requests, indexes, and Row Level Security (RLS) policies.
-- `config.example.js`: safe browser configuration template. It intentionally contains placeholders only.
+## Database setup
 
-## Activate Supabase
-1. Create a project at https://supabase.com/.
-2. Open **SQL Editor** in the Supabase dashboard.
-3. Paste and run `schema.sql`.
-4. Copy the Project URL and the publishable/anon key from Project Settings → API.
-5. Put those values in your local config file based on `config.example.js`. Do not commit private keys.
-6. Configure authentication (email/password or phone OTP), then implement the signup flow that creates a matching `profiles` row. The role must be selected and validated during onboarding.
-7. Test with two separate accounts: a customer and an artisan. Verify that each can only see permitted requests.
+1. In Supabase → SQL Editor, run `schema.sql` if you have not already created the application tables.
+2. Then run `auth_setup.sql`. This installs a database trigger that creates the matching `profiles` row whenever a new Auth user is created. For artisan accounts it also creates an inactive `artisan_profiles` row.
+3. Keep artisan profiles inactive until you have reviewed and approved them. The public listing policy exposes only active artisan profiles.
+
+## Authentication settings
+
+1. In Supabase → Authentication → Providers, make sure **Email** is enabled.
+2. Choose whether to require email confirmation. If enabled, users must click the confirmation link before they can sign in.
+3. In Authentication → URL Configuration, set the Site URL to your published KHIDMA site, for example `https://franco199931.github.io/KHIDMA/`, and add that exact URL to the allowed redirect URLs.
+4. The KHIDMA frontend uses `supabase/config.js` for the project URL and publishable key. The publishable key is intended for browser use; never put a `service_role` or secret key in this file.
+
+## Current implementation status
+
+- Email/password customer and artisan signup forms are connected to Supabase Auth.
+- Email/password sign-in and sign-out are connected.
+- A database trigger creates each user's private profile row; artisan signup also creates a pending/inactive artisan profile.
+- The existing demo service-request workflow and dashboard still use browser `localStorage`. They are **not yet connected** to `service_requests`.
+- The displayed artisan cards are still demonstration data. Real artisan discovery, request creation, and order dashboards are a later integration step.
 
 ## Security notes
-- RLS is enabled on all application tables.
-- Customer requests are scoped to the signed-in customer.
-- Assigned artisans can read their own assigned requests and update status.
-- Public visitors can discover only active artisan cards.
-- Never expose a Supabase `service_role` secret in frontend code.
-- Before production, add server-side validation, abuse protection, phone verification, and a reviewed account/role onboarding flow.
 
-Until project credentials and authentication are configured, KHIDMA remains in demo/local mode.
+- Row Level Security remains enabled on application tables.
+- The database trigger is responsible for creating profile rows; the browser does not receive elevated database credentials.
+- Never expose a Supabase `service_role` secret in frontend code.
+- Before production, add rate limiting/abuse protection, review account-role onboarding, and test with separate customer and artisan accounts.
