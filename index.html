@@ -91,6 +91,25 @@ footer{background:#102f42}
 .quick-card{width:100%;padding:23px}
 @media(max-width:1050px){.hero-unique{grid-template-columns:1fr 1fr}.hero-visual{display:none}}
 @media(max-width:850px){.hero-unique{grid-template-columns:1fr}.hero-visual{display:block;width:min(100%,520px);height:280px;justify-self:center}.quick-card{width:min(100%,520px)}}
+
+/* The artisan photo becomes KHIDMA's signature hero image */
+.hero-unique{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:36px;align-items:center;min-height:610px;padding:76px max(calc((100vw - 1080px)/2),7%);margin:0 calc((1160px - 100vw)/2);background:#123f59;overflow:hidden}
+.hero-unique:before{content:"";position:absolute;inset:0;z-index:-1;width:auto;height:auto;border:0;border-radius:0;background:linear-gradient(90deg,rgba(7,31,46,.94) 0%,rgba(7,31,46,.78) 48%,rgba(7,31,46,.34) 100%);box-shadow:none}
+.hero-unique:after{display:none}
+.hero-visual{position:absolute;inset:0;z-index:-2;width:100%;height:100%;border:0;border-radius:0;box-shadow:none;overflow:hidden;background:#123f59}
+.hero-visual img{width:100%;height:100%;object-fit:cover;object-position:center 38%;display:block}
+.visual-caption{display:none}
+.hero-copy{max-width:600px;z-index:1}
+.hero-unique .tag{background:#ffffff18;border-color:#ffffff40;color:#ffcf85}
+.hero-unique h1{color:#fff;font-size:clamp(42px,5vw,66px);text-shadow:0 2px 18px #071d2c55}
+.hero-unique h1 em{color:#ffd084}
+.hero-unique .lead{color:#f0f5f7;font-size:17px;text-shadow:0 1px 12px #071d2c80}
+.hero-points{color:#ffd084}
+.hero-points b{color:#fff}
+.quick-card{width:100%;max-width:390px;background:#fff;box-shadow:0 22px 70px #061f2d66}
+.hero-orbit{display:none}
+@media(max-width:850px){.hero-unique{grid-template-columns:1fr;gap:28px;min-height:unset;padding:52px 25px}.hero-visual{display:block;width:100%;height:100%;max-width:none}.hero-unique:before{display:block}.hero-copy{max-width:650px}.quick-card{width:min(100%,520px);max-width:520px}}
+@media(max-width:540px){.hero-unique{padding:38px 19px;gap:24px;margin:0 -17px}.hero-unique h1{font-size:40px}.hero-unique .lead{font-size:15px}.hero-visual{height:100%}.quick-card{padding:20px}}
 </style></head>
 <body>
 <header><a class="brand" href="#"><b>K</b> KHIDMA.</a><nav><a href="#services" data-ar="الخدمات" data-fr="Services">الخدمات</a><a href="#artisans" data-ar="الحرفيون" data-fr="Artisans">الحرفيون</a><a href="#how" data-ar="كيف تعمل" data-fr="Comment ça marche">كيف تعمل</a></nav><button class="light" id="lang">FR</button></header>
