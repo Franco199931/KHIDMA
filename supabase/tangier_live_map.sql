@@ -15,6 +15,11 @@ create table if not exists public.artisan_presence (
 alter table public.artisan_presence enable row level security;
 revoke all on public.artisan_presence from anon, authenticated;
 grant select, insert, update on public.artisan_presence to authenticated;
+drop policy if exists "artisan_presence_select_self" on public.artisan_presence;
+create policy "artisan_presence_select_self" on public.artisan_presence
+for select to authenticated
+using (user_id = auth.uid());
+
 drop policy if exists "artisan_presence_insert_self" on public.artisan_presence;
 create policy "artisan_presence_insert_self" on public.artisan_presence
 for insert to authenticated
