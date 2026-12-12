@@ -69,17 +69,23 @@ drop policy if exists "artisan_profiles_insert_self" on public.artisan_profiles;
 create policy "artisan_profiles_insert_self" on public.artisan_profiles
   for insert to authenticated with check (
     user_id = auth.uid()
+    and is_active = false
     and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'artisan')
   );
 drop policy if exists "artisan_profiles_update_self" on public.artisan_profiles;
 create policy "artisan_profiles_update_self" on public.artisan_profiles
-  for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+  for update to authenticated using (user_id = auth.uid())
+  with check (user_id = auth.uid() and is_active = false);
 
 -- Customers create requests for themselves; only the customer and assigned artisan can read.
 drop policy if exists "requests_customer_create" on public.service_requests;
 create policy "requests_customer_create" on public.service_requests
   for insert to authenticated with check (
     customer_id = auth.uid()
+    and status = 'new'
+    and (artisan_id is null or exists (
+      select 1 from public.profiles a where a.id = artisan_id and a.role = 'artisan'
+    ))
     and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'customer')
   );
 drop policy if exists "requests_participants_read" on public.service_requests;
@@ -99,8 +105,10 @@ revoke all on public.service_requests from anon, authenticated;
 grant select, insert on public.service_requests to authenticated;
 grant update (status, updated_at) on public.service_requests to authenticated;
 grant select on public.artisan_profiles to anon, authenticated;
-grant insert, update on public.artisan_profiles to authenticated;
-grant select, insert, update on public.profiles to authenticated;
+grant insert on public.artisan_profiles to authenticated;
+grant update (profession, city, bio, starting_price) on public.artisan_profiles to authenticated;
+grant select, insert on public.profiles to authenticated;
+grant update (full_name, phone) on public.profiles to authenticated;
 
 -- Keep updated_at current for edited rows.
 create or replace function public.set_updated_at()
