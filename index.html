@@ -208,7 +208,7 @@ body{background:#fff;color:var(--ref-blue);font-family:Tajawal,Arial,sans-serif}
 </section>
 
 <section class="dashboard-section" id="dashboard">
-  <div class="dashboard-heading"><span class="tag" data-ar="فضاؤك الشخصي" data-fr="Votre espace personnel">فضاؤك الشخصي</span><h2 data-ar="مرحبا بك في حسابك" data-fr="Bienvenue dans votre espace">مرحبا بك في حسابك</h2><p data-ar="كل معلوماتك وطلباتك في مكان واحد." data-fr="Vos informations et vos demandes au même endroit.">كل معلوماتك وطلباتك في مكان واحد.</p></div><div id="personalWelcome" class="personal-welcome"><div class="personal-avatar" id="personalAvatar">👤</div><div class="personal-main"><span id="personalRoleLabel">فضاؤك الشخصي</span><h3 id="personalName">مرحبا بك</h3><p id="personalDetails">سجل الدخول لعرض معلومات حسابك.</p></div><span class="personal-state" id="personalState">KHIDMA</span></div>
+  <div class="dashboard-heading"><span class="tag" data-ar="فضاؤك الشخصي" data-fr="Votre espace personnel">فضاؤك الشخصي</span><h2 data-ar="مرحبا بك في حسابك" data-fr="Bienvenue dans votre espace">مرحبا بك في حسابك</h2><p data-ar="كل معلوماتك وطلباتك في مكان واحد." data-fr="Vos informations et vos demandes au même endroit.">كل معلوماتك وطلباتك في مكان واحد.</p></div><div id="personalWelcome" class="personal-welcome"><div class="personal-avatar" id="personalAvatar">👤</div><div class="personal-main"><span id="personalRoleLabel">فضاؤك الشخصي</span><h3 id="personalName">مرحبا بك</h3><p id="personalDetails">سجل الدخول لعرض معلومات حسابك.</p></div><span class="personal-state" id="personalState">KHIDMA</span><button type="button" id="personalLogout" class="light" style="white-space:nowrap" data-ar="تسجيل الخروج" data-fr="Déconnexion">تسجيل الخروج</button></div>
   <div class="dashboard-tabs"><button type="button" class="dashboard-tab active" id="customerTab" data-ar="أنا زبون" data-fr="Je suis client">أنا زبون</button><button type="button" class="dashboard-tab" id="artisanTab" data-ar="أنا حرفي" data-fr="Je suis artisan">أنا حرفي</button></div>
   <div class="dashboard-panel" id="customerPanel"><div class="dashboard-intro"><b data-ar="طلباتي كزبون" data-fr="Mes demandes client">طلباتي كزبون</b><span data-ar="سجل الدخول بحساب الزبون لعرض جميع طلباتك." data-fr="Connectez-vous à votre compte client pour voir vos demandes.">سجل الدخول بحساب الزبون لعرض جميع طلباتك.</span></div><div class="dashboard-lookup"><input id="customerPhone" type="hidden"><button class="primary" id="lookupCustomer" type="button" data-ar="عرض طلباتي" data-fr="Voir mes demandes">عرض طلباتي</button></div><div id="customerOrders" class="dashboard-orders"><div class="dashboard-empty" data-ar="سجل الدخول ثم اضغط عرض طلباتي." data-fr="Connectez-vous puis cliquez sur Voir mes demandes.">سجل الدخول ثم اضغط عرض طلباتي.</div></div></div>
   <div class="dashboard-panel hidden" id="artisanPanel"><div class="dashboard-intro"><b data-ar="فضاء الحرفي" data-fr="Espace artisan">فضاء الحرفي</b><span data-ar="سجل الدخول بحساب الحرفي لعرض الطلبات المطابقة لمهنتك ومدينتك." data-fr="Connectez-vous pour voir les demandes correspondant à votre métier et votre ville.">سجل الدخول بحساب الحرفي لعرض الطلبات المطابقة لمهنتك ومدينتك.</span></div><div class="dashboard-lookup"><input id="artisanNameLookup" type="hidden"><button class="primary" id="lookupArtisan" type="button" data-ar="عرض الطلبات" data-fr="Voir les demandes">عرض الطلبات</button></div><div id="artisanOrders" class="dashboard-orders"><div class="dashboard-empty" data-ar="سجل الدخول كحرفي مفعل لعرض الطلبات المناسبة." data-fr="Connectez-vous avec un compte artisan activé pour voir les demandes.">أدخل اسمك لعرض الطلبات المرتبطة بملفك التجريبي.</div></div></div>
@@ -306,17 +306,37 @@ function loginForm(expectedRole=null){
 async function refreshAuthButton(){
  if(!supabaseClient)return;
  const {data:{session}}=await supabaseClient.auth.getSession();
- $('#loginBtn').textContent=session?t("تسجيل الخروج","Déconnexion"):t("تسجيل الدخول","Connexion");
+ const loginBtn=$("#loginBtn"),joinCustomer=$("#join"),joinArtisan=$("#joinArtisanTop");
+ if(session){
+  const {data:profile}=await supabaseClient.from("profiles").select("full_name").eq("id",session.user.id).maybeSingle();
+  loginBtn.textContent=profile?.full_name||session.user.email||t("حسابي","Mon compte");
+  loginBtn.title=t("فتح فضائك الشخصي","Ouvrir votre espace personnel");
+  loginBtn.onclick=()=>$("#dashboard").scrollIntoView({behavior:"smooth",block:"start"});
+  joinCustomer.classList.add("hidden");joinArtisan.classList.add("hidden");
+ }else{
+  loginBtn.textContent=t("تسجيل الدخول","Connexion");
+  loginBtn.title="";
+  joinCustomer.classList.remove("hidden");joinArtisan.classList.remove("hidden");
+ }
 }
 // Registration buttons use direct inline handlers as a fallback if another startup listener fails.
 $('#loginBtn').onclick=async()=>{
  if(!supabaseClient){alert(t("تعذر الاتصال بخدمة الحسابات. حاول لاحقاً.","Service de comptes indisponible. Réessayez plus tard."));return;}
  const {data:{session}}=await supabaseClient.auth.getSession();
- if(session){
-  const {error}=await supabaseClient.auth.signOut();
-  if(error)alert(error.message);else{await refreshAuthButton();alert(t("تم تسجيل الخروج.","Vous êtes déconnecté."));}
- }else loginForm();
+ if(session){$("#dashboard").scrollIntoView({behavior:"smooth",block:"start"});return;}
+ loginForm();
 };
+async function logoutCurrentUser(){
+ if(!supabaseClient)return;
+ const {error}=await supabaseClient.auth.signOut();
+ if(error){alert(error.message);return;}
+ await refreshAuthButton();
+ $("#personalName").textContent=t("مرحبا بك","Bienvenue");
+ $("#personalDetails").textContent=t("سجل الدخول لعرض معلومات حسابك.","Connectez-vous pour afficher votre compte.");
+ $("#personalState").textContent="KHIDMA";
+ alert(t("تم تسجيل الخروج.","Vous êtes déconnecté."));
+}
+$("#personalLogout").onclick=logoutCurrentUser;
 $('#close').onclick=$('#cancel').onclick=()=>$('#modal').classList.remove('open');
 $('#modalForm').onsubmit=async e=>{
  e.preventDefault();
@@ -465,6 +485,7 @@ async function openPersonalSpace(){
   else $("#personalState").textContent=t("أكمل ملفك المهني","Complétez votre profil");
  }else $("#personalState").textContent=t("حساب زبون","Compte client");
  $("#personalName").textContent=name;
+ await refreshAuthButton();
  $("#personalRoleLabel").textContent=roleText;
  $("#personalDetails").textContent=details.filter(Boolean).join(" · ");
  $("#personalAvatar").textContent=isArtisan?"🛠️":"👤";
