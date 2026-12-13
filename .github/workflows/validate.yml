@@ -22,10 +22,10 @@ jobs:
           import pathlib
           import re
           html = pathlib.Path("index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script(?:\\s[^>]*)?>(.*?)</script>", html, re.S | re.I)
+          scripts = re.findall(r"<script(?:\s[^>]*)?>(.*?)</script>", html, re.S | re.I)
           if not scripts:
               raise SystemExit("No inline JavaScript found in index.html")
-          pathlib.Path("/tmp/khidma-inline.js").write_text("\\n".join(scripts), encoding="utf-8")
+          pathlib.Path("/tmp/khidma-inline.js").write_text("\n".join(scripts), encoding="utf-8")
           PY
       - name: Validate JavaScript syntax
         run: node --check /tmp/khidma-inline.js
@@ -62,9 +62,9 @@ jobs:
               raise SystemExit("Arabic document language is missing")
           if not re.search(r'<meta[^>]*name=["\']viewport["\']', html, re.I):
               raise SystemExit("Responsive viewport meta tag is missing")
-          if not re.search(r'@media\\s*\\(max-width:', html):
+          if not re.search(r'@media\s*\(max-width:', html):
               raise SystemExit("Responsive mobile CSS breakpoint is missing")
-          if re.search(r'(service_role|sb_secret)[^\\n]{0,80}', html, re.I):
+          if re.search(r'(service_role|sb_secret)[^\n]{0,80}', html, re.I):
               raise SystemExit("A Supabase service-role/secret key must never be shipped to the browser")
           print(f"HTML quality checks passed: {len(audit.ids)} unique ids; responsive baseline present.")
           PY
