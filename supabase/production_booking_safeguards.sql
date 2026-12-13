@@ -124,3 +124,39 @@ with check (
       and r.status = 'completed'
   )
 );
+
+
+-- Keep service-request phone numbers private from artisan accounts and all
+-- direct table reads. Customers can retrieve only their own request phone
+-- through the narrowly scoped RPC below.
+revoke select on public.service_requests from anon, authenticated;
+grant select (
+  id, customer_id, artisan_id, service, city, address, preferred_time,
+  scheduled_at, details, status, created_at, updated_at
+) on public.service_requests to authenticated;
+
+create or replace function public.get_my_service_request_phone(p_request_id uuid)
+returns text
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+declare
+  result_phone text;
+begin
+  select r.phone into result_phone
+  from public.service_requests r
+  where r.id = p_request_id
+    and r.customer_id = auth.uid();
+
+  if not found then
+    raise exception 'Request not found or not owned by the signed-in customer.';
+  end if;
+
+  return result_phone;
+end;
+$$;
+
+revoke all on function public.get_my_service_request_phone(uuid) from public, anon;
+grant execute on function public.get_my_service_request_phone(uuid) to authenticated;
