@@ -536,7 +536,7 @@ async function loadAdminDashboard(){
  const [artisanResult,profileResult,requestResult,reviewResult]=await Promise.all([
   supabaseClient.from("artisan_profiles").select("user_id,profession,city,bio,starting_price,is_active,created_at").order("created_at",{ascending:false}),
   supabaseClient.from("profiles").select("id,full_name,phone,created_at"),
-  supabaseClient.from("service_requests").select("*").order("created_at",{ascending:false}),
+  supabaseClient.from("service_requests").select("id,customer_id,artisan_id,service,city,address,preferred_time,scheduled_at,details,status,created_at,updated_at").order("created_at",{ascending:false}),
   supabaseClient.from("artisan_reviews").select("id,request_id,customer_id,artisan_id,rating,comment,created_at").order("created_at",{ascending:false})
  ]);
  const firstError=artisanResult.error||profileResult.error||requestResult.error||reviewResult.error;
@@ -556,7 +556,7 @@ async function loadAdminDashboard(){
  $("#adminRequests").innerHTML=requests.length?requests.map(r=>{
   const customer=people.get(r.customer_id)||{};
   const artisan=people.get(r.artisan_id)||{};
-  return '<article class="admin-card"><h4>'+safeText(r.service)+' · '+safeText(r.city)+'</h4><span class="admin-badge">'+safeText(statusLabel(r.status))+'</span><p>'+t("الزبون: ","Client : ")+safeText(customer.full_name||"—")+' · '+safeText(r.phone)+'</p><p>'+t("الحرفي: ","Artisan : ")+safeText(artisan.full_name||"—")+'</p><p>'+safeText(r.address)+' · '+safeText(r.details)+'</p><div class="actions">'+["new","accepted","completed","rejected"].map(st=>'<button class="light" type="button" onclick="adminSetRequestStatus(\''+r.id+'\',\''+st+'\')">'+statusLabel(st)+'</button>').join("")+'</div></article>';
+  return '<article class="admin-card"><h4>'+safeText(r.service)+' · '+safeText(r.city)+'</h4><span class="admin-badge">'+safeText(statusLabel(r.status))+'</span><p>'+t("الزبون: ","Client : ")+safeText(customer.full_name||"—")+' · '+t("بيانات الاتصال خاصة","Coordonnées privées")+'</p><p>'+t("الحرفي: ","Artisan : ")+safeText(artisan.full_name||"—")+'</p><p>'+safeText(r.address)+' · '+safeText(r.details)+'</p><div class="actions">'+["new","accepted","completed","rejected"].map(st=>'<button class="light" type="button" onclick="adminSetRequestStatus(\''+r.id+'\',\''+st+'\')">'+statusLabel(st)+'</button>').join("")+'</div></article>';
  }).join(""):'<div class="dashboard-empty">'+t("ما كايناش طلبات حالياً.","Aucune demande pour le moment.")+'</div>';
  $("#adminReviews").innerHTML=reviews.length?reviews.map(r=>{
   const customer=people.get(r.customer_id)||{},artisan=people.get(r.artisan_id)||{};
@@ -659,9 +659,11 @@ function editCustomerRequest(id){
  (async()=>{
   const state=await currentUserAndRole();
   if(state.error||state.profile.role!=="customer"){alert(state.error||t("هاد الخاصية مخصصة للزبناء.","Cette fonction est réservée aux clients."));return;}
-  const {data:o,error}=await supabaseClient.from("service_requests").select("id,phone,address,preferred_time,details,status,artisan_id").eq("id",id).eq("customer_id",state.user.id).single();
+  const {data:o,error}=await supabaseClient.from("service_requests").select("id,address,preferred_time,details,status,artisan_id").eq("id",id).eq("customer_id",state.user.id).single();
   if(error||!o||o.status!=="new"||o.artisan_id){alert(t("ما بقاش ممكن تعدّل هاد الطلب من بعد ما يتقبل.","Cette demande ne peut plus être modifiée après son acceptation."));return;}
-  const fields='<input type="hidden" name="request_id" value="'+safeText(o.id)+'"><div class="field"><label>'+t("رقم الهاتف","Téléphone")+'</label><input name="phone" type="tel" required pattern="0[5-7][0-9]{8}" value="'+safeText(o.phone)+'"></div><div class="field"><label>'+t("عنوان الخدمة أو الحي","Adresse ou quartier")+'</label><input name="address" required maxlength="250" value="'+safeText(o.address)+'"></div><div class="field"><label>'+t("الوقت المناسب (اختياري)","Disponibilité (facultatif)")+'</label><input name="preferred_time" value="'+safeText(o.preferred_time||"")+'"></div><div class="field"><label>'+t("وصف الخدمة","Description")+'</label><textarea name="details" required maxlength="2000">'+safeText(o.details)+'</textarea></div>';
+  const {data:requestPhone,error:phoneError}=await supabaseClient.rpc("get_my_service_request_phone",{p_request_id:id});
+   if(phoneError){alert(t("تعذر تحميل رقم الهاتف: ","Impossible de charger le téléphone : ")+phoneError.message);return;}
+   const fields='<input type="hidden" name="request_id" value="'+safeText(o.id)+'"><div class="field"><label>'+t("رقم الهاتف","Téléphone")+'</label><input name="phone" type="tel" required pattern="0[5-7][0-9]{8}" value="'+safeText(requestPhone||"")+'"></div><div class="field"><label>'+t("عنوان الخدمة أو الحي","Adresse ou quartier")+'</label><input name="address" required maxlength="250" value="'+safeText(o.address)+'"></div><div class="field"><label>'+t("الوقت المناسب (اختياري)","Disponibilité (facultatif)")+'</label><input name="preferred_time" value="'+safeText(o.preferred_time||"")+'"></div><div class="field"><label>'+t("وصف الخدمة","Description")+'</label><textarea name="details" required maxlength="2000">'+safeText(o.details)+'</textarea></div>';
   openModal(t("تعديل معلومات الطلب","Modifier ma demande"),fields,"request_edit");
   $("#notice").textContent=t("يمكنك تعديل هاد المعلومات ما دام الطلب ما تقبلش من طرف حرفي.","Vous pouvez modifier ces informations tant qu’un artisan n’a pas accepté la demande.");
  })();
@@ -760,7 +762,7 @@ async function lookupCustomerOrders(){
  if(state.error){target.innerHTML='<div class="dashboard-empty">'+safeText(state.error)+'</div>';return;}
  if(state.profile.role!=="customer"){target.innerHTML='<div class="dashboard-empty">'+t("هاد الفضاء مخصص لحسابات الزبناء.","Cet espace est réservé aux clients.")+'</div>';return;}
  target.innerHTML='<div class="dashboard-empty">'+t("كنحمّلو الطلبات...","Chargement des demandes...")+'</div>';
- const {data,error}=await supabaseClient.from("service_requests").select("*").eq("customer_id",state.user.id).order("created_at",{ascending:false});
+ const {data,error}=await supabaseClient.from("service_requests").select("id,customer_id,artisan_id,service,city,address,preferred_time,scheduled_at,details,status,created_at,updated_at").eq("customer_id",state.user.id).order("created_at",{ascending:false});
  if(error){target.innerHTML='<div class="dashboard-empty">'+safeText(error.message)+'</div>';return;}
  const {data:reviews,error:reviewsError}=await supabaseClient.from("artisan_reviews").select("request_id").eq("customer_id",state.user.id);
  if(reviewsError)console.warn("KHIDMA customer reviews:",reviewsError.message);
