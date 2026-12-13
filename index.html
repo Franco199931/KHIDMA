@@ -226,6 +226,7 @@ body{background:#fff;color:var(--ref-blue);font-family:Tajawal,Arial,sans-serif}
   <div class="dashboard-panel hidden" id="adminPanel">
     <div class="admin-toolbar"><div class="dashboard-intro"><b data-ar="لوحة الإدارة" data-fr="Administration">لوحة الإدارة</b><span data-ar="مراقبة الحرفيين والطلبات والتقييمات وصلاحيات الشركاء." data-fr="Gérez les artisans, demandes, avis et accès partenaires.">مراقبة الحرفيين والطلبات والتقييمات وصلاحيات الشركاء.</span></div><button class="light" id="adminRefresh" type="button" data-ar="تحديث البيانات" data-fr="Actualiser">تحديث البيانات</button></div>
     <div class="admin-stats" id="adminStats"><div class="admin-stat"><strong>—</strong><span>الحسابات</span></div></div>
+    <div class="admin-block"><h3 data-ar="الحسابات المسجلة" data-fr="Comptes inscrits">الحسابات المسجلة</h3><div class="admin-list" id="adminAccounts"><div class="dashboard-empty">كنحمّلو الحسابات...</div></div></div>
     <div class="admin-block"><h3 data-ar="الحرفيون وطلبات التفعيل" data-fr="Artisans et demandes d’activation">الحرفيون وطلبات التفعيل</h3><div class="admin-list" id="adminArtisans"><div class="dashboard-empty">كنحمّلو البيانات...</div></div></div>
     <div class="admin-block"><h3 data-ar="طلبات الزبناء" data-fr="Demandes des clients">طلبات الزبناء</h3><div class="admin-list" id="adminRequests"><div class="dashboard-empty">كنحمّلو البيانات...</div></div></div>
     <div class="admin-block"><h3 data-ar="تقييمات الخدمات" data-fr="Avis sur les services">تقييمات الخدمات</h3><div class="admin-list" id="adminReviews"><div class="dashboard-empty">كنحمّلو البيانات...</div></div></div>
@@ -259,18 +260,25 @@ const supabaseClient = (window.supabase && window.KHIDMA_SUPABASE_CONFIG)
   ? window.supabase.createClient(window.KHIDMA_SUPABASE_CONFIG.url, window.KHIDMA_SUPABASE_CONFIG.publishableKey)
   : null;
 window.KHIDMA_SUPABASE = supabaseClient;
-let artisans=[],artisansLoaded=false,artisanLoadError="";
+let artisans=[],artisansLoaded=false,artisanLoadError="",directoryAccess=false,directoryAccessMessage="";
 let lang="ar",selectedJob="";
 const $=s=>document.querySelector(s), t=(ar,fr)=>lang==="ar"?ar:fr;
 function render(){
  const q=$('#q').value.trim().toLowerCase(),city=$('#city').value.trim().toLowerCase();
+ if(!directoryAccess){$('#results').innerHTML='<div class="empty">'+safeText(directoryAccessMessage||t("سجل الدخول بحساب زبون باش تشوف الحرفيين ومعلوماتهم.","Connectez-vous avec un compte client pour consulter les artisans."))+' <button class="primary" type="button" onclick="loginForm()">'+t("تسجيل الدخول","Connexion")+'</button></div>';return;}
  if(!artisansLoaded){$('#results').innerHTML='<div class="empty">'+t("كنحمّلو الحرفيين...","Chargement des artisans...")+'</div>';return;}
  if(artisanLoadError){$('#results').innerHTML='<div class="empty">'+t("تعذر تحميل الحرفيين. تأكد من تنفيذ ملف public_artisans.sql في Supabase ثم حدّث الصفحة.","Impossible de charger les artisans. Exécutez public_artisans.sql dans Supabase puis actualisez la page.")+'</div>';return;}
  const list=artisans.filter(a=>(!selectedJob||a.profession===selectedJob)&&(!city||String(a.city||"").toLowerCase().includes(city))&&(!q||(String(a.profession||"")+String(a.full_name||"")).toLowerCase().includes(q)));
  $('#results').innerHTML=list.length?list.map(a=>'<article class="artisan"><div class="artisan-top"><div class="avatar">'+(validArtisanPhoto(a.photo_url)?'<img src="'+safeText(a.photo_url)+'" alt="'+safeText(a.full_name)+'">':'🛠️')+'</div><div><h3>'+safeText(a.full_name)+'</h3><div class="muted">'+safeText(a.profession)+' · '+safeText(a.city)+'</div></div></div><div class="stars">'+(Number(a.review_count)>0?'★ '+Number(a.average_rating).toFixed(1)+' / 5 · '+Number(a.review_count)+' '+t("تقييم","avis"):t("مازال بدون تقييم","Pas encore évalué"))+'</div><p class="muted">'+safeText(a.bio||t("لم يضف الحرفي وصفاً بعد.","Aucune description pour le moment."))+'</p><div class="muted">'+(a.starting_price!==null&&a.starting_price!==undefined?t("ابتداءً من ","À partir de ")+safeText(a.starting_price)+" "+t("درهم","MAD"):t("الثمن حسب الخدمة","Prix selon le service"))+'</div><div class="actions"><button class="primary" type="button" onclick="requestPublicArtisan(\''+safeText(a.artisan_id)+'\')">'+t("طلب الخدمة","Demander")+'</button><button class="light" type="button" onclick="profile(\''+safeText(a.artisan_id)+'\')">'+t("الملف","Profil")+'</button></div></article>').join(""):'<div class="empty">'+t("مازال ما كاين حتى حرفي مفعّل فهاد المدينة أو المهنة.","Aucun artisan actif ne correspond à cette ville ou ce métier.")+'</div>';
 }
 async function loadPublicArtisans(){
+ directoryAccess=false;directoryAccessMessage="";
  if(!supabaseClient){artisanLoadError="Supabase unavailable";artisansLoaded=true;render();return;}
+ const {data:{session}}=await supabaseClient.auth.getSession();
+ if(!session){directoryAccessMessage=t("سجل الدخول بحساب زبون باش تشوف لائحة الحرفيين. الزوار كيشوفو غير المهن والخدمات.","Connectez-vous comme client pour voir les artisans. Les visiteurs ne voient que les catégories.");artisansLoaded=true;render();return;}
+ const {data:viewer}=await supabaseClient.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
+ if(!viewer||viewer.role!=="customer"){directoryAccessMessage=t("لائحة الحرفيين متاحة لحسابات الزبناء فقط.","L’annuaire des artisans est réservé aux comptes clients.");artisansLoaded=true;render();return;}
+ directoryAccess=true;
  const {data,error}=await supabaseClient.rpc("get_public_artisans");
  artisansLoaded=true;
  if(error){artisanLoadError=error.message;console.error("KHIDMA public artisan directory:",error.message);}
@@ -459,7 +467,7 @@ $('#modalForm').onsubmit=async e=>{
   $('#submitBtn').disabled=false;
   if(error){alert(error.message);return;}
   $('#modal').classList.remove('open');e.target.reset();
-  if(result.session){await refreshAuthButton();alert(t("تم إنشاء الحساب وتسجيل الدخول بنجاح.","Compte créé et connecté avec succès."));}
+  if(result.session){await refreshAuthButton();await loadPublicArtisans();alert(t("تم إنشاء الحساب وتسجيل الدخول بنجاح.","Compte créé et connecté avec succès."));}
   else alert(t("تم إنشاء الحساب. افتح بريدك الإلكتروني واضغط على رابط التأكيد، ثم سجل الدخول.","Compte créé. Consultez votre e-mail pour confirmer l’adresse, puis connectez-vous."));
   return;
  }
@@ -490,7 +498,7 @@ $('#modalForm').onsubmit=async e=>{
    await supabaseClient.auth.signOut();$('#submitBtn').disabled=false;
    alert(t("ما قدرناش نتحققو من نوع الحساب. حاول مرة أخرى أو تواصل مع الدعم.","Impossible de vérifier le type de compte. Réessayez ou contactez le support."));return;
   }
-  $('#submitBtn').disabled=false;$('#modal').classList.remove('open');e.target.reset();await refreshAuthButton();
+  $('#submitBtn').disabled=false;$('#modal').classList.remove('open');e.target.reset();await refreshAuthButton();await loadPublicArtisans();
   alert(t("مرحبا بك في KHIDMA!","Bienvenue sur KHIDMA !"));
   await openPersonalSpace();
   return;
@@ -592,22 +600,27 @@ async function loadAdminDashboard(){
  const {data:allowed,error:accessError}=await supabaseClient.rpc("is_khidma_admin");
  if(accessError||allowed!==true){errorBox.textContent=t("ما عندكش صلاحية الدخول للوحة الإدارة.","Vous n’avez pas accès à l’administration.");errorBox.classList.remove("hidden");return;}
  $("#adminArtisans").innerHTML=$("#adminRequests").innerHTML=$("#adminReviews").innerHTML='<div class="dashboard-empty">'+t("كنحمّلو البيانات...","Chargement...")+'</div>';
- const [artisanResult,profileResult,requestResult,reviewResult]=await Promise.all([
+ const [artisanResult,profileResult,requestResult,reviewResult,accountResult,metricsResult]=await Promise.all([
   supabaseClient.from("artisan_profiles").select("user_id,profession,city,bio,starting_price,is_active,created_at").order("created_at",{ascending:false}),
-  supabaseClient.from("profiles").select("id,full_name,phone,created_at"),
+  supabaseClient.from("profiles").select("id,full_name,phone,role,created_at"),
   supabaseClient.from("service_requests").select("id,customer_id,artisan_id,service,city,address,preferred_time,scheduled_at,details,status,agreed_price_mad,accepted_offer_id,created_at,updated_at").order("created_at",{ascending:false}),
-  supabaseClient.from("artisan_reviews").select("id,request_id,customer_id,artisan_id,rating,comment,created_at").order("created_at",{ascending:false})
+  supabaseClient.from("artisan_reviews").select("id,request_id,customer_id,artisan_id,rating,comment,created_at").order("created_at",{ascending:false}),
+  supabaseClient.rpc("get_khidma_admin_accounts"),
+  supabaseClient.rpc("get_khidma_admin_metrics")
  ]);
- const firstError=artisanResult.error||profileResult.error||requestResult.error||reviewResult.error;
+ const firstError=artisanResult.error||profileResult.error||requestResult.error||reviewResult.error||accountResult.error||metricsResult.error;
  if(firstError){errorBox.textContent=t("تعذر تحميل بعض البيانات: ","Impossible de charger certaines données : ")+firstError.message;errorBox.classList.remove("hidden");}
- const artisans=artisanResult.data||[],profiles=profileResult.data||[],requests=requestResult.data||[],reviews=reviewResult.data||[];
+ const artisans=artisanResult.data||[],profiles=profileResult.data||[],requests=requestResult.data||[],reviews=reviewResult.data||[],accounts=accountResult.data||[],metrics=metricsResult.data?.[0]||{};
  const people=new Map(profiles.map(p=>[p.id,p]));
  $("#adminStats").innerHTML=[
-  [profiles.length,t("الحسابات","Comptes")],
-  [artisans.length,t("الحرفيون","Artisans")],
+  [metrics.visits_total??"—",t("الزيارات","Visites")],
+  [metrics.accounts_total??profiles.length,t("الحسابات","Comptes")],
+  [metrics.customers_total??profiles.filter(p=>p.role==="customer").length,t("الزبناء","Clients")],
+  [metrics.artisans_total??artisans.length,t("الحرفيون","Artisans")],
   [artisans.filter(a=>!a.is_active).length,t("في انتظار التفعيل","En attente")],
-  [requests.length,t("الطلبات","Demandes")]
+  [metrics.requests_total??requests.length,t("الطلبات","Demandes")]
  ].map(x=>'<div class="admin-stat"><strong>'+x[0]+'</strong><span>'+x[1]+'</span></div>').join("");
+ $("#adminAccounts").innerHTML=accounts.length?accounts.map(a=>'<article class="admin-card"><h4>'+safeText(a.full_name||t("بدون اسم","Sans nom"))+'</h4><span class="admin-badge">'+(a.role==="artisan"?t("حرفي","Artisan"):t("زبون","Client"))+'</span><p>'+safeText(a.email||"—")+' · '+safeText(a.phone||"—")+'</p><p>'+(a.role==="artisan"?safeText(a.profession||"—")+' · '+safeText(a.city||"—")+' · '+(a.artisan_active?t("مفعّل","Actif"):t("غير مفعّل","Inactif")):t("حساب زبون","Compte client"))+'</p><p class="admin-meta">'+(a.registered_at?new Date(a.registered_at).toLocaleString(lang==="ar"?"ar-MA":"fr-FR"):"—")+'</p></article>').join(""):'<div class="dashboard-empty">'+t("ما كاين حتى حساب مسجل.","Aucun compte inscrit.")+'</div>';
  $("#adminArtisans").innerHTML=artisans.length?artisans.map(a=>{
   const p=people.get(a.user_id)||{};
   return '<article class="admin-card"><h4>'+safeText(p.full_name||t("حساب حرفي","Compte artisan"))+'</h4><span class="admin-badge">'+(a.is_active?t("مفعّل","Actif"):t("في انتظار التفعيل","En attente"))+'</span><p>'+safeText(a.profession)+' · '+safeText(a.city)+'</p><p>'+safeText(p.phone||"—")+' · '+safeText(a.bio||"")+'</p><div class="actions"><button class="'+(a.is_active?"light":"primary")+'" type="button" onclick="adminToggleArtisan(\''+a.user_id+'\','+(!a.is_active)+')">'+(a.is_active?t("إيقاف الحساب","Désactiver"):t("قبول وتفعيل","Approuver et activer"))+'</button></div></article>';
@@ -869,7 +882,16 @@ $("#customerTab").onclick=()=>{$("#customerTab").classList.add("active");$("#art
 $("#artisanTab").onclick=()=>{$("#artisanTab").classList.add("active");$("#customerTab").classList.remove("active");$("#artisanPanel").classList.remove("hidden");$("#customerPanel").classList.add("hidden");if(supabaseClient)openPersonalSpace();};
 $("#lookupCustomer").onclick=lookupCustomerOrders;$("#lookupArtisan").onclick=lookupArtisanOrders;
 
+async function trackSiteVisit(){
+ if(!supabaseClient)return;
+ try{
+  let visitId=sessionStorage.getItem("khidma_visit_id");
+  if(!visitId){visitId=crypto.randomUUID();sessionStorage.setItem("khidma_visit_id",visitId);}
+  await supabaseClient.rpc("track_khidma_visit",{p_visit_id:visitId,p_landing_path:window.location.pathname||"/"});
+ }catch(err){console.warn("KHIDMA visit analytics:",err.message);}
+}
 render();
+trackSiteVisit();
 loadPublicArtisans();
 
 // KHIDMA Tangier live map: artisan location is shared only after explicit opt-in.
