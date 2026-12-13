@@ -49,7 +49,10 @@ begin
   end if;
   return new;
 end;
-$$;
+$;
+
+-- This is a trigger-only function, not a callable API endpoint.
+revoke all on function public.prevent_artisan_self_status_change() from public, anon, authenticated;
 
 drop trigger if exists artisan_status_admin_only on public.artisan_profiles;
 create trigger artisan_status_admin_only
