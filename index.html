@@ -299,13 +299,15 @@ async function requestService(job,name,artisanId=""){
   if(artisanId){
    const day=new Date(date+"T12:00:00").getDay();
    const daySlots=availability.filter(slot=>Number(slot.day_of_week)===day);
-   for(let hour=9;hour<=18;hour++){
+   const minimumHour=date===today?new Date().getHours()+1:9;
+   for(let hour=Math.max(9,minimumHour);hour<=18;hour++){
     const time=String(hour).padStart(2,"0")+":00";
     const available=daySlots.some(slot=>time+":00">=String(slot.start_time).slice(0,8)&&time+":00"<String(slot.end_time).slice(0,8));
     if(available)hours.push(time);
    }
   }else{
-   hours=Array.from({length:10},(_,i)=>String(i+9).padStart(2,"0")+":00");
+   const minimumHour=date===today?new Date().getHours()+1:9;
+   hours=Array.from({length:Math.max(0,19-Math.max(9,minimumHour))},(_,i)=>String(Math.max(9,minimumHour)+i).padStart(2,"0")+":00");
   }
   if(!hours.length){
    placeholder.textContent=artisanId?t("الحرفي ما متوفرش فهاد النهار. اختار تاريخ آخر.","Cet artisan n’est pas disponible ce jour. Choisissez une autre date."):t("ما كايناش أوقات متاحة.","Aucun horaire disponible.");
