@@ -23,11 +23,14 @@ Do not blindly rerun setup scripts on an existing database. The live project alr
 
 ## Authentication settings
 
-1. Enable Email in Supabase → Authentication → Providers.
-2. Decide whether email confirmation is required.
-3. Set the Site URL to `https://franco199931.github.io/KHIDMA/` and add the exact URL to allowed redirect URLs.
-4. Configure leaked-password protection in Supabase Auth password/security settings.
-5. Configure sensible rate limits and abuse protection before opening public registration.
+Before public launch, verify these settings manually in Supabase → Authentication:
+
+1. Enable the Email provider and decide whether email confirmation is required.
+2. Set the Site URL and allowed redirect URLs to the final production domain (update them again when the site moves off GitHub Pages).
+3. Enable Secure email change, Secure password change, and Require current password when updating.
+4. Set the backend minimum password length to at least 8 characters. The signup form also enforces 8 characters, but backend enforcement is authoritative.
+5. Configure sensible rate limits and CAPTCHA/abuse protection before opening public registration.
+6. Leaked Password Protection is a Pro-plan-and-above feature. The current Free plan cannot enable it; this warning remains until the project is upgraded. This does not mean existing passwords have been leaked.
 
 ## Frontend configuration
 
