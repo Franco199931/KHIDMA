@@ -587,7 +587,7 @@ async function loadAdminDashboard(){
  const [artisanResult,profileResult,requestResult,reviewResult]=await Promise.all([
   supabaseClient.from("artisan_profiles").select("user_id,profession,city,bio,starting_price,is_active,created_at").order("created_at",{ascending:false}),
   supabaseClient.from("profiles").select("id,full_name,phone,created_at"),
-  supabaseClient.from("service_requests").select("id,customer_id,artisan_id,service,city,address,preferred_time,scheduled_at,details,status,created_at,updated_at").order("created_at",{ascending:false}),
+  supabaseClient.from("service_requests").select("id,customer_id,artisan_id,service,city,address,preferred_time,scheduled_at,details,status,agreed_price_mad,accepted_offer_id,created_at,updated_at").order("created_at",{ascending:false}),
   supabaseClient.from("artisan_reviews").select("id,request_id,customer_id,artisan_id,rating,comment,created_at").order("created_at",{ascending:false})
  ]);
  const firstError=artisanResult.error||profileResult.error||requestResult.error||reviewResult.error;
@@ -669,7 +669,7 @@ function orderCard(o,mode,artisanContact=null,hasReview=false){
  const workflowActions=mode==="artisan"&&o.status==="accepted"?'<div class="order-actions"><button class="light" type="button" data-offer-request="'+safeText(o.id)+'">'+t("اقتراح الثمن","Proposer un prix")+'</button><button class="light" type="button" data-complete-request="'+safeText(o.id)+'">'+t("تأكيد إتمام الخدمة","Marquer comme terminée")+'</button></div>':(mode==="customer"&&o.artisan_id?'<div class="order-actions"><button class="light" type="button" data-view-offers="'+safeText(o.id)+'">'+t("عروض الأثمنة","Offres de prix")+'</button></div>':"");
   const reviewAction=mode==="customer"&&o.status==="completed"&&o.artisan_id?(hasReview?'<div class="order-actions"><span class="pill">'+t("تم إرسال التقييم","Évaluation envoyée")+'</span></div>':'<div class="order-actions"><button class="light" type="button" onclick="openReviewForm(\''+safeText(o.id)+'\')">★ '+t("قيّم الخدمة بعد إنجازها","Évaluer après la prestation")+'</button></div>'):"";
  const editAction=mode==="customer"&&o.status==="new"&&!o.artisan_id?'<div class="order-actions"><button class="light" type="button" onclick="editCustomerRequest(\''+safeText(o.id)+'\')">'+t("تعديل معلومات الطلب","Modifier ma demande")+'</button></div>':"";
- return '<article class="order-card"><div class="order-top"><strong>'+title+'</strong><span class="order-status '+statusClass(o.status)+'">'+status+'</span></div><div class="order-meta">'+(mode==="customer"?t("الحالة: ","Statut : "):t("الطلب من: ","Demande de : "))+who+'<br>'+t("المدينة: ","Ville : ")+safeText(o.city)+' · '+t("التاريخ: ","Date : ")+date+'<br>'+t("العنوان: ","Adresse : ")+safeText(o.address)+'<br>'+t("موعد الخدمة: ","Rendez-vous : ")+appointmentLabel+'<br>'+t("التفاصيل: ","Détails : ")+safeText(o.details)+'</div>'+contact+actions+editAction+workflowActions+((o.status==="accepted"||o.status==="completed")&&o.artisan_id?'<div class="order-actions"><button class="primary" type="button" onclick="openRequestChat(\''+safeText(o.id)+'\')">💬 '+t("فتح المحادثة","Ouvrir le chat")+'</button></div>':"")+reviewAction+'</article>';
+ return '<article class="order-card"><div class="order-top"><strong>'+title+'</strong><span class="order-status '+statusClass(o.status)+'">'+status+'</span></div><div class="order-meta">'+(mode==="customer"?t("الحالة: ","Statut : "):t("الطلب من: ","Demande de : "))+who+'<br>'+t("المدينة: ","Ville : ")+safeText(o.city)+' · '+t("التاريخ: ","Date : ")+date+'<br>'+t("العنوان: ","Adresse : ")+safeText(o.address)+'<br>'+t("موعد الخدمة: ","Rendez-vous : ")+appointmentLabel+'<br>'+(o.agreed_price_mad!==null&&o.agreed_price_mad!==undefined?'<b>'+t("الثمن المتفق عليه: ","Prix convenu : ")+safeText(o.agreed_price_mad)+' MAD</b><br>':"")+t("التفاصيل: ","Détails : ")+safeText(o.details)+'</div>'+contact+actions+editAction+workflowActions+((o.status==="accepted"||o.status==="completed")&&o.artisan_id?'<div class="order-actions"><button class="primary" type="button" onclick="openRequestChat(\''+safeText(o.id)+'\')">💬 '+t("فتح المحادثة","Ouvrir le chat")+'</button></div>':"")+reviewAction+'</article>';
 }
 function openPriceOfferForm(requestId){
  const fields='<input type="hidden" name="offer_request_id" value="'+safeText(requestId)+'"><div class="field"><label>'+t("الثمن المقترح بالدرهم","Prix proposé en MAD")+'</label><input type="number" name="price_mad" min="0" step="0.01" required></div><div class="field"><label>'+t("ملاحظة (اختياري)","Note (facultative)")+'</label><textarea name="offer_note" maxlength="500"></textarea></div>';
@@ -682,9 +682,16 @@ async function viewPriceOffers(requestId){
  openModal(t("عروض الأثمنة","Offres de prix"),fields,"view_offers");$("#submitBtn").classList.add("hidden");$("#notice").classList.add("hidden");$("#cancel").textContent=t("إغلاق","Fermer");
 }
 async function decidePriceOffer(offerId,status){
- const {error}=await supabaseClient.from("service_request_offers").update({status,updated_at:new Date().toISOString()}).eq("id",offerId).eq("status","pending");
+ let error=null;
+ if(status==="accepted"){
+  const result=await supabaseClient.rpc("accept_khidma_price_offer",{p_offer_id:offerId});
+  error=result.error;
+ }else{
+  const result=await supabaseClient.from("service_request_offers").update({status:"declined",updated_at:new Date().toISOString()}).eq("id",offerId).eq("status","pending");
+  error=result.error;
+ }
  if(error){alert(t("تعذر تحديث العرض: ","Impossible de mettre à jour l’offre : ")+error.message);return;}
- $("#modal").classList.remove("open");await lookupCustomerOrders();alert(status==="accepted"?t("قبلتي الثمن المقترح.","Vous avez accepté le prix proposé."):t("رفضتي الثمن المقترح.","Vous avez refusé le prix proposé."));
+ $("#modal").classList.remove("open");await lookupCustomerOrders();alert(status==="accepted"?t("قبلتي الثمن المقترح وتْسجّل الثمن النهائي فالطلب.","Vous avez accepté l’offre et le prix convenu a été enregistré."):t("رفضتي الثمن المقترح.","Vous avez refusé le prix proposé."));
 }
 async function completeRequest(requestId){
  if(!confirm(t("واش الخدمة تسالات فعلاً؟","La prestation est-elle réellement terminée ?")))return;
@@ -819,7 +826,7 @@ async function lookupCustomerOrders(){
  if(state.error){target.innerHTML='<div class="dashboard-empty">'+safeText(state.error)+'</div>';return;}
  if(state.profile.role!=="customer"){target.innerHTML='<div class="dashboard-empty">'+t("هاد الفضاء مخصص لحسابات الزبناء.","Cet espace est réservé aux clients.")+'</div>';return;}
  target.innerHTML='<div class="dashboard-empty">'+t("كنحمّلو الطلبات...","Chargement des demandes...")+'</div>';
- const {data,error}=await supabaseClient.from("service_requests").select("id,customer_id,artisan_id,service,city,address,preferred_time,scheduled_at,details,status,created_at,updated_at").eq("customer_id",state.user.id).order("created_at",{ascending:false});
+ const {data,error}=await supabaseClient.from("service_requests").select("id,customer_id,artisan_id,service,city,address,preferred_time,scheduled_at,details,status,agreed_price_mad,accepted_offer_id,created_at,updated_at").eq("customer_id",state.user.id).order("created_at",{ascending:false});
  if(error){target.innerHTML='<div class="dashboard-empty">'+safeText(error.message)+'</div>';return;}
  const {data:reviews,error:reviewsError}=await supabaseClient.from("artisan_reviews").select("request_id").eq("customer_id",state.user.id);
  if(reviewsError)console.warn("KHIDMA customer reviews:",reviewsError.message);
@@ -834,7 +841,7 @@ async function lookupArtisanOrders(){
  if(artisanError||!artisan){target.innerHTML='<div class="dashboard-empty">'+t("الملف المهني ديالك مازال ما تكوّنش.","Votre profil artisan n’est pas encore créé.")+'</div>';return;}
  if(!artisan.is_active){target.innerHTML='<div class="dashboard-empty">'+t("حسابك الحرفي في انتظار تفعيل الإدارة. من بعد التفعيل غادي تبان ليك الطلبات المطابقة للمهنة والمدينة ديالك.","Votre compte artisan attend l’activation de l’administration. Les demandes correspondantes apparaîtront après activation.")+'</div>';return;}
  target.innerHTML='<div class="dashboard-empty">'+t("كنحمّلو الطلبات...","Chargement des demandes...")+'</div>';
- const {data,error}=await supabaseClient.from("service_requests").select("id,customer_id,artisan_id,service,city,address,preferred_time,scheduled_at,details,status,created_at,updated_at").order("created_at",{ascending:false});
+ const {data,error}=await supabaseClient.from("service_requests").select("id,customer_id,artisan_id,service,city,address,preferred_time,scheduled_at,details,status,agreed_price_mad,accepted_offer_id,created_at,updated_at").order("created_at",{ascending:false});
  if(error){target.innerHTML='<div class="dashboard-empty">'+safeText(error.message)+'</div>';return;}
  const rows=data.filter(o=>o.artisan_id===state.user.id||(o.artisan_id===null&&o.status==="new"&&o.city.trim().toLowerCase()===artisan.city.trim().toLowerCase()&&o.service.trim().toLowerCase()===artisan.profession.trim().toLowerCase()));
  target.innerHTML=rows.length?rows.map(o=>orderCard(o,"artisan")).join(""):'<div class="dashboard-empty">'+t("ما كايناش طلبات جديدة مطابقة للمهنة والمدينة ديالك دابا.","Aucune nouvelle demande ne correspond à votre métier et votre ville pour le moment.")+'</div>';
