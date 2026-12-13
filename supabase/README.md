@@ -82,3 +82,14 @@ The production database applies `migrations/20261213_restrict_service_request_pa
 - The `khidma_site_visits` table stores one anonymous visit identifier per browser tab session and the landing path. It does not store IP addresses or personal identifiers. Only the admin metrics RPC can read the total.
 - `get_khidma_admin_accounts()` returns account email, name, phone, role, registration date and artisan niche/status only after checking admin authorization.
 - `get_khidma_admin_metrics()` returns total visits, accounts, customer accounts, artisan accounts and service requests. Keep both admin RPCs restricted to authenticated users and admin-checked in the function body.
+
+
+## Customer in-app messages and account administration (2026-12-13)
+
+- The production database applies `migrations/20261213_customer_in_app_notifications_and_admin_controls.sql`.
+- Every newly created customer profile receives an automatic KHIDMA welcome message in the in-app inbox.
+- Customers can read only their own notifications; they can update only the read timestamp. Anonymous visitors cannot read the notification table.
+- Administrators can send a private in-app message to an individual customer through the `admin_send_customer_message` RPC. The RPC checks administrator access in the database.
+- Only the main owner can delete a customer account through `delete_khidma_customer`. This permanently deletes that customer's service requests and associated request conversations, and removes messages they sent in other conversations. The action cannot be undone.
+- The welcome trigger function has direct RPC execution revoked; it is intended to run only from the trusted profile-insert trigger.
+- Customer inbox updates subscribe to Supabase Realtime. The `khidma_notifications` table is included in the `supabase_realtime` publication.
