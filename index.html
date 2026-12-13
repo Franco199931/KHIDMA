@@ -271,7 +271,7 @@ async function loadPublicArtisans(){
  }
  render();
 }
-function requestPublicArtisan(id){const a=artisans.find(x=>x.artisan_id===id);if(a)requestService(a.profession,a.full_name);}
+function requestPublicArtisan(id){const a=artisans.find(x=>x.artisan_id===id);if(a)requestService(a.profession,a.full_name,a.artisan_id);}
 function openReviewForm(requestId){
  const fields='<input type="hidden" name="request_id" value="'+safeText(requestId)+'"><div class="field"><label>'+t("التقييم","Note")+'</label><select name="rating" required><option value="">'+t("اختار من 1 إلى 5","Choisir de 1 à 5")+'</option><option value="5">★★★★★ 5</option><option value="4">★★★★☆ 4</option><option value="3">★★★☆☆ 3</option><option value="2">★★☆☆☆ 2</option><option value="1">★☆☆☆☆ 1</option></select></div><div class="field"><label>'+t("تعليق (اختياري)","Commentaire (facultatif)")+'</label><textarea name="comment" maxlength="500" placeholder="'+t("شارك تجربتك مع الحرفي","Partagez votre expérience")+'"></textarea></div>';
  openModal(t("تقييم الخدمة","Évaluer la prestation"),fields,"review");
@@ -280,8 +280,8 @@ function openReviewForm(requestId){
 document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{document.querySelectorAll('.card').forEach(x=>x.classList.remove('active'));c.classList.add('active');selectedJob=c.dataset.name;$('#q').value=selectedJob;render();$('#artisans').scrollIntoView({behavior:'smooth'});});
 $('#search').onclick=()=>{selectedJob="";document.querySelectorAll('.card').forEach(x=>x.classList.remove('active'));render();$('#artisans').scrollIntoView({behavior:'smooth'});};$('#q').oninput=render;$('#city').oninput=render;
 function openModal(title,fields,kind){$('#modalTitle').textContent=title;$('#formFields').innerHTML=fields;$('#modal').classList.add('open');$('#modalForm').dataset.kind=kind;$('#submitBtn').classList.remove('hidden');$('#notice').classList.remove('hidden');$('#cancel').textContent=t("إلغاء","Annuler");}
-function requestService(job,name){
-openModal(t("طلب خدمة","Demande de service"),`<div class="field"><label>${t("الخدمة","Service")}</label><input name="service" required value="${job}" readonly></div><div class="field"><label>${t("الحرفي","Artisan")}</label><input name="artisan" value="${name}" readonly></div><div class="field"><label>${t("المدينة","Ville")}</label><input name="city" required value="${$("#city").value||"طنجة"}" readonly></div><div class="field"><label>${t("رقم الهاتف","Téléphone")}</label><input name="phone" required type="tel" pattern="0[5-7][0-9]{8}" placeholder="06XXXXXXXX"></div><div class="field"><label>${t("عنوان الخدمة أو الحي","Adresse ou quartier")}</label><input name="address" required placeholder="${t("مثلاً: إيبيريا، طنجة","Ex. Iberia, Tanger")}"></div><div class="field"><label>${t("تاريخ الخدمة","Date souhaitée")}</label><input name="service_date" type="date" min="${new Date().toISOString().slice(0,10)}" required></div><div class="field"><label>${t("الساعة المناسبة","Heure souhaitée")}</label><select name="preferred_time" required><option value="">${t("اختار الساعة","Choisir une heure")}</option>${Array.from({length:10},(_,i)=>{const h=String(i+9).padStart(2,"0")+":00";return `<option value="${h}">${h}</option>`;}).join("")}</select></div><div class="field"><label>${t("وصف الخدمة","Description")}</label><textarea name="details" required></textarea></div>`,"request");
+function requestService(job,name,artisanId=""){
+openModal(t("طلب خدمة","Demande de service"),`<div class="field"><label>${t("الخدمة","Service")}</label><input name="service" required value="${job}" readonly></div><div class="field"><label>${t("الحرفي","Artisan")}</label><input name="artisan" value="${name}" readonly></div><input type="hidden" name="artisan_id" value="${safeText(artisanId)}"><div class="field"><label>${t("المدينة","Ville")}</label><input name="city" required value="${$("#city").value||"طنجة"}" readonly></div><div class="field"><label>${t("رقم الهاتف","Téléphone")}</label><input name="phone" required type="tel" pattern="0[5-7][0-9]{8}" placeholder="06XXXXXXXX"></div><div class="field"><label>${t("عنوان الخدمة أو الحي","Adresse ou quartier")}</label><input name="address" required placeholder="${t("مثلاً: إيبيريا، طنجة","Ex. Iberia, Tanger")}"></div><div class="field"><label>${t("تاريخ الخدمة","Date souhaitée")}</label><input name="service_date" type="date" min="${(()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)})()}" required></div><div class="field"><label>${t("الساعة المناسبة","Heure souhaitée")}</label><select name="preferred_time" required><option value="">${t("اختار الساعة","Choisir une heure")}</option>${Array.from({length:10},(_,i)=>{const h=String(i+9).padStart(2,"0")+":00";return `<option value="${h}">${h}</option>`;}).join("")}</select></div><div class="field"><label>${t("وصف الخدمة","Description")}</label><textarea name="details" required></textarea></div>`,"request");
  $('#notice').textContent=t("سيتم حفظ الطلب في حسابك على KHIDMA. خاصك تسجل الدخول بحساب زبون قبل الإرسال.","Votre demande sera enregistrée dans votre compte KHIDMA. Connectez-vous avec un compte client avant l’envoi.");
 }
 function profile(id){
@@ -482,7 +482,7 @@ $('#modalForm').onsubmit=async e=>{
    const scheduledAt=new Date(data.service_date+"T"+data.preferred_time+":00");
    if(Number.isNaN(scheduledAt.getTime())){throw new Error(t("تاريخ أو ساعة الخدمة غير صحيحين.","La date ou l’heure du rendez-vous est invalide."));}
    const {error}=await supabaseClient.from("service_requests").insert({
-    customer_id:authData.user.id,service:data.service.trim(),city:data.city.trim(),
+    customer_id:authData.user.id,artisan_id:data.artisan_id||null,service:data.service.trim(),city:data.city.trim(),
     address:data.address.trim(),phone:data.phone.trim(),preferred_time:data.preferred_time.trim(),
     scheduled_at:scheduledAt.toISOString(),
     details:data.details.trim(),status:"new"
@@ -614,7 +614,7 @@ function orderCard(o,mode,artisanContact=null,hasReview=false){
 async function openRequestChat(requestId){
  const state=await currentUserAndRole(); if(state.error){alert(state.error);return;}
  const {data:r,error:re}=await supabaseClient.from("service_requests").select("id,customer_id,artisan_id,status").eq("id",requestId).single();
- if(re||!r||r.status!=="accepted"||![r.customer_id,r.artisan_id].includes(state.user.id)){alert(t("المحادثة متاحة فقط لطرفي الطلب بعد قبول الحرفي.","Le chat est réservé aux participants après acceptation."));return;}
+ if(re||!r||!["accepted","completed"].includes(r.status)||![r.customer_id,r.artisan_id].includes(state.user.id)){alert(t("المحادثة متاحة فقط لطرفي الطلب بعد قبول الحرفي.","Le chat est réservé aux participants après acceptation."));return;}
  const {data:msgs,error}=await supabaseClient.from("service_request_messages").select("id,sender_id,body,created_at").eq("request_id",requestId).order("created_at",{ascending:true});
  if(error){alert(t("تعذر تحميل المحادثة: ","Impossible de charger le chat : ")+error.message);return;}
  const history=(msgs||[]).map(m=>'<div style="padding:10px;margin:7px 0;border-radius:10px;background:'+(m.sender_id===state.user.id?"#e8f4ff":"#f2f4f6")+'"><small>'+(m.sender_id===state.user.id?t("أنت","Vous"):t("الطرف الآخر","Votre interlocuteur"))+'</small><div>'+safeText(m.body)+'</div><small>'+new Date(m.created_at).toLocaleString()+'</small></div>').join("");
