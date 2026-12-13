@@ -375,6 +375,13 @@ $('#modalForm').onsubmit=async e=>{
  const data=Object.fromEntries(new FormData(e.target).entries());
  const kind=e.target.dataset.kind;
  if(kind==="profile")return;
+ if(kind==="chat"){
+  const state=await currentUserAndRole(); if(state.error){alert(state.error);return;}
+  $("#submitBtn").disabled=true;
+  try{const {error}=await supabaseClient.from("service_request_messages").insert({request_id:data.chat_request_id,sender_id:state.user.id,body:data.chat_message.trim()}); if(error)throw error; await openRequestChat(data.chat_request_id);}
+  catch(err){alert(t("تعذر إرسال الرسالة: ","Impossible d’envoyer le message : ")+(err.message||""));}
+  finally{$("#submitBtn").disabled=false;} return;
+ }
  if(kind==="auth_signup"){
   if(!supabaseClient){alert(t("تعذر الاتصال بخدمة الحسابات. تحقق من إعدادات Supabase.","Connexion Supabase indisponible. Vérifiez la configuration."));return;}
   $('#submitBtn').disabled=true;
@@ -585,7 +592,7 @@ function artisanPhoneLinks(phone){
 }
 function orderCard(o,mode,artisanContact=null,hasReview=false){
  const title=safeText(o.service||t("طلب خدمة","Demande de service"));
- const who=mode==="customer"?(o.artisan_id?t("حرفي معيّن","Artisan assigné"):t("في انتظار حرفي","En attente d’un artisan")):safeText(o.phone);
+ const who=mode==="customer"?(o.artisan_id?t("حرفي معيّن","Artisan assigné"):t("في انتظار حرفي","En attente d’un artisan")):t("طلب زبون","Demande client");
  const status=statusLabel(o.status),date=o.created_at?new Date(o.created_at).toLocaleDateString(lang==="ar"?"ar-MA":"fr-FR"):"—";
  const actions=mode==="artisan"&&o.status==="new"&&!o.artisan_id?'<div class="order-actions"><button class="primary" type="button" onclick="claimRequest(\''+safeText(o.id)+'\')">'+t("قبول الطلب","Accepter la demande")+'</button></div>':"";
  const phoneLinks=artisanContact?artisanPhoneLinks(artisanContact.artisan_phone):{tel:"",wa:""};
@@ -594,6 +601,18 @@ function orderCard(o,mode,artisanContact=null,hasReview=false){
  const reviewAction=mode==="customer"&&o.status==="accepted"&&o.artisan_id?(hasReview?'<div class="order-actions"><span class="pill">'+t("تم إرسال التقييم","Évaluation envoyée")+'</span></div>':'<div class="order-actions"><button class="light" type="button" onclick="openReviewForm(\''+safeText(o.id)+'\')">★ '+t("قيّم الخدمة بعد إنجازها","Évaluer après la prestation")+'</button></div>'):"";
  const editAction=mode==="customer"&&o.status==="new"&&!o.artisan_id?'<div class="order-actions"><button class="light" type="button" onclick="editCustomerRequest(\''+safeText(o.id)+'\')">'+t("تعديل معلومات الطلب","Modifier ma demande")+'</button></div>':"";
  return '<article class="order-card"><div class="order-top"><strong>'+title+'</strong><span class="order-status '+statusClass(o.status)+'">'+status+'</span></div><div class="order-meta">'+(mode==="customer"?t("الحالة: ","Statut : "):t("هاتف الزبون: ","Téléphone client : "))+who+'<br>'+t("المدينة: ","Ville : ")+safeText(o.city)+' · '+t("التاريخ: ","Date : ")+date+'<br>'+t("العنوان: ","Adresse : ")+safeText(o.address)+'<br>'+t("الوقت المناسب: ","Disponibilité : ")+safeText(o.preferred_time||"—")+'<br>'+t("التفاصيل: ","Détails : ")+safeText(o.details)+'</div>'+contact+actions+editAction+reviewAction+'</article>';
+}
+async function openRequestChat(requestId){
+ const state=await currentUserAndRole(); if(state.error){alert(state.error);return;}
+ const {data:r,error:re}=await supabaseClient.from("service_requests").select("id,customer_id,artisan_id,status").eq("id",requestId).single();
+ if(re||!r||r.status!=="accepted"||![r.customer_id,r.artisan_id].includes(state.user.id)){alert(t("المحادثة متاحة فقط لطرفي الطلب بعد قبول الحرفي.","Le chat est réservé aux participants après acceptation."));return;}
+ const {data:msgs,error}=await supabaseClient.from("service_request_messages").select("id,sender_id,body,created_at").eq("request_id",requestId).order("created_at",{ascending:true});
+ if(error){alert(t("تعذر تحميل المحادثة: ","Impossible de charger le chat : ")+error.message);return;}
+ const history=(msgs||[]).map(m=>'<div style="padding:10px;margin:7px 0;border-radius:10px;background:'+(m.sender_id===state.user.id?"#e8f4ff":"#f2f4f6")+'"><small>'+(m.sender_id===state.user.id?t("أنت","Vous"):t("الطرف الآخر","Votre interlocuteur"))+'</small><div>'+safeText(m.body)+'</div><small>'+new Date(m.created_at).toLocaleString()+'</small></div>').join("");
+ const fields='<input type="hidden" name="chat_request_id" value="'+safeText(requestId)+'"><div id="chatHistory" style="max-height:300px;overflow:auto;padding:8px;background:#fff;border:1px solid #e5edf2;border-radius:12px">'+(history||'<p>'+t("بداية المحادثة. أرسل أول رسالة.","Début de la conversation. Envoyez le premier message.")+'</p>')+'</div><div class="field"><label>'+t("رسالتك","Votre message")+'</label><textarea name="chat_message" required maxlength="2000"></textarea></div>';
+ openModal(t("المحادثة داخل KHIDMA","Chat dans KHIDMA"),fields,"chat");
+ $("#notice").textContent=t("رقم الهاتف مخفي. التواصل يتم داخل الموقع فقط.","Les numéros de téléphone restent masqués. Échangez ici dans KHIDMA.");
+ $("#submitBtn").textContent=t("إرسال الرسالة","Envoyer le message");
 }
 function editCustomerRequest(id){
  (async()=>{
