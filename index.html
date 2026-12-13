@@ -211,6 +211,17 @@ body{background:#fff;color:var(--ref-blue);font-family:Tajawal,Arial,sans-serif}
 .admin-badge{display:inline-block;padding:5px 9px;border-radius:20px;background:#eaf6fd;color:#1260c9;font-size:11px;font-weight:800}
 @media(max-width:650px){.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-list{grid-template-columns:1fr}}
 .artisan-photo-preview-wrap{display:flex;align-items:center;gap:12px;margin-top:10px}.artisan-photo-preview-wrap img{width:86px;height:86px;object-fit:cover;border-radius:18px;border:1px solid #dce6ec}.artisan-photo-preview-wrap span{width:86px;height:86px;display:grid;place-items:center;background:#eef5f8;border-radius:18px;font-size:34px}.avatar img,.profile-avatar img,.live-card-avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}.avatar{overflow:hidden}.profile-avatar{overflow:hidden}.live-card-avatar{overflow:hidden}
+
+/* KHIDMA customer inbox */
+.inbox-wrap{background:#fff;border:1px solid #e8e6de;border-radius:16px;padding:18px;margin:0 0 18px}
+.inbox-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.inbox-head h3{margin:0;color:var(--g);font-size:18px}
+.inbox-list{display:grid;gap:10px;margin-top:14px}
+.inbox-item{border:1px solid #e8e6de;border-radius:12px;padding:13px 15px;background:#fff}
+.inbox-item.unread{border-color:#c7a06c;background:#fffcf6}
+.inbox-item strong{display:block;color:var(--g);margin-bottom:5px}
+.inbox-item p{margin:0;color:#59655e;line-height:1.8;font-size:14px;white-space:pre-wrap}
+.inbox-item small{display:block;color:#8b938d;margin-top:8px}
 </style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 </head>
 <body>
@@ -221,7 +232,7 @@ body{background:#fff;color:var(--ref-blue);font-family:Tajawal,Arial,sans-serif}
 <section class="dashboard-section" id="dashboard">
   <div class="dashboard-heading"><span class="tag" data-ar="فضاؤك الشخصي" data-fr="Votre espace personnel">فضاؤك الشخصي</span><h2 data-ar="مرحبا بك في حسابك" data-fr="Bienvenue dans votre espace">مرحبا بك في حسابك</h2><p data-ar="كل معلوماتك وطلباتك في مكان واحد." data-fr="Vos informations et vos demandes au même endroit.">كل معلوماتك وطلباتك في مكان واحد.</p></div><div id="personalWelcome" class="personal-welcome"><div class="personal-avatar" id="personalAvatar">👤</div><div class="personal-main"><span id="personalRoleLabel">فضاؤك الشخصي</span><h3 id="personalName">مرحبا بك</h3><p id="personalDetails">سجل الدخول لعرض معلومات حسابك.</p></div><span class="personal-state" id="personalState">KHIDMA</span></div>
   <div class="dashboard-tabs"><button type="button" class="dashboard-tab active" id="customerTab" data-ar="أنا زبون" data-fr="Je suis client">أنا زبون</button><button type="button" class="dashboard-tab" id="artisanTab" data-ar="أنا حرفي" data-fr="Je suis artisan">أنا حرفي</button></div>
-  <div class="dashboard-panel" id="customerPanel"><div class="dashboard-intro"><b data-ar="طلباتي كزبون" data-fr="Mes demandes client">طلباتي كزبون</b><span data-ar="سجل الدخول بحساب الزبون لعرض جميع طلباتك." data-fr="Connectez-vous à votre compte client pour voir vos demandes.">سجل الدخول بحساب الزبون لعرض جميع طلباتك.</span></div><div class="dashboard-lookup"><input id="customerPhone" type="hidden"><button class="primary" id="lookupCustomer" type="button" data-ar="عرض طلباتي" data-fr="Voir mes demandes">عرض طلباتي</button></div><div id="customerOrders" class="dashboard-orders"><div class="dashboard-empty" data-ar="سجل الدخول ثم اضغط عرض طلباتي." data-fr="Connectez-vous puis cliquez sur Voir mes demandes.">سجل الدخول ثم اضغط عرض طلباتي.</div></div></div>
+  <div class="dashboard-panel" id="customerPanel"><div class="inbox-wrap"><div class="inbox-head"><h3 data-ar="رسائلي وإشعاراتي" data-fr="Mes messages et notifications">رسائلي وإشعاراتي</h3><button class="light" type="button" id="refreshCustomerInbox" data-ar="تحديث الرسائل" data-fr="Actualiser">تحديث الرسائل</button></div><div id="customerInbox" class="inbox-list"><div class="dashboard-empty">كنحمّلو الرسائل...</div></div></div><div class="dashboard-intro"><b data-ar="طلباتي كزبون" data-fr="Mes demandes client">طلباتي كزبون</b><span data-ar="سجل الدخول بحساب الزبون لعرض جميع طلباتك." data-fr="Connectez-vous à votre compte client pour voir vos demandes.">سجل الدخول بحساب الزبون لعرض جميع طلباتك.</span></div><div class="dashboard-lookup"><input id="customerPhone" type="hidden"><button class="primary" id="lookupCustomer" type="button" data-ar="عرض طلباتي" data-fr="Voir mes demandes">عرض طلباتي</button></div><div id="customerOrders" class="dashboard-orders"><div class="dashboard-empty" data-ar="سجل الدخول ثم اضغط عرض طلباتي." data-fr="Connectez-vous puis cliquez sur Voir mes demandes.">سجل الدخول ثم اضغط عرض طلباتي.</div></div></div>
   <div class="dashboard-panel hidden" id="artisanPanel"><div class="dashboard-intro"><b data-ar="فضاء الحرفي" data-fr="Espace artisan">فضاء الحرفي</b><span data-ar="هنا كتدبّر ملفك المهني والطلبات ديالك." data-fr="Gérez ici votre profil professionnel et vos demandes.">هنا كتدبّر ملفك المهني والطلبات ديالك.</span></div><div class="admin-block" id="artisanProfileEditor"><h3 data-ar="تعديل ملفي المهني" data-fr="Modifier mon profil professionnel">تعديل ملفي المهني</h3><p class="muted" data-ar="غير صاحب الحساب الحرفي يقدر يبدّل هاد المعلومات." data-fr="Seul le titulaire du compte artisan peut modifier ces informations.">غير صاحب الحساب الحرفي يقدر يبدّل هاد المعلومات.</p><form id="artisanProfileForm"><div class="field"><label data-ar="الاسم الكامل" data-fr="Nom complet">الاسم الكامل</label><input name="full_name" required maxlength="100"></div><div class="field"><label data-ar="المهنة" data-fr="Métier">المهنة</label><input name="profession" required maxlength="100"></div><div class="field"><label data-ar="المدينة" data-fr="Ville">المدينة</label><input name="city" required maxlength="80"></div><div class="field"><label data-ar="وصف الخدمات" data-fr="Description des services">وصف الخدمات</label><textarea name="bio" maxlength="1200"></textarea></div><div class="field"><label data-ar="الثمن الابتدائي بالدرهم (اختياري)" data-fr="Prix de départ en MAD (facultatif)">الثمن الابتدائي بالدرهم (اختياري)</label><input name="starting_price" type="number" min="0" step="0.01"></div><div class="field"><label data-ar="صورة الملف المهني" data-fr="Photo du profil professionnel">صورة الملف المهني</label><input name="artisan_photo" type="file" accept="image/jpeg,image/png,image/webp"><small class="muted" data-ar="اختار صورة واضحة بصيغة JPG أو PNG أو WEBP، الحجم الأقصى 5MB." data-fr="Choisissez une image JPG, PNG ou WEBP, 5 Mo maximum.">اختار صورة واضحة بصيغة JPG أو PNG أو WEBP، الحجم الأقصى 5MB.</small><div class="artisan-photo-preview-wrap"><img id="artisanPhotoPreview" class="hidden" alt="Aperçu de la photo du profil"><span id="artisanPhotoPlaceholder">🛠️</span></div></div><button class="primary" type="submit" id="saveArtisanProfile" data-ar="حفظ الملف المهني" data-fr="Enregistrer mon profil">حفظ الملف المهني</button></form></div><div class="admin-block" id="artisanAvailabilityEditor"><h3 data-ar="أوقات توفري" data-fr="Mes disponibilités">أوقات توفري</h3><p class="muted" data-ar="حدد الأيام والساعات اللي تقدر تستقبل فيها طلبات جديدة. حالياً تقدر تحدد فترة واحدة لكل نهار." data-fr="Choisissez les jours et horaires où vous pouvez recevoir des demandes. Une plage horaire par jour pour le moment.">حدد الأيام والساعات اللي تقدر تستقبل فيها طلبات جديدة. حالياً تقدر تحدد فترة واحدة لكل نهار.</p><form id="artisanAvailabilityForm"><div id="availabilityRows" class="dashboard-orders"></div><button class="primary" type="submit" id="saveAvailability" data-ar="حفظ أوقات التوفر" data-fr="Enregistrer mes disponibilités">حفظ أوقات التوفر</button><p id="availabilityStatus" class="muted" role="status"></p></form></div><div class="dashboard-lookup"><input id="artisanNameLookup" type="hidden"><button class="primary" id="lookupArtisan" type="button" data-ar="عرض الطلبات" data-fr="Voir les demandes">عرض الطلبات</button></div><div id="artisanOrders" class="dashboard-orders"><div class="dashboard-empty" data-ar="سجل الدخول كحرفي مفعل لعرض الطلبات المناسبة." data-fr="Connectez-vous avec un compte artisan activé pour voir les demandes.">سجل الدخول بحساب حرفي مفعّل لعرض الطلبات المطابقة لمهنتك ومدينتك.</div></div></div>
   <div class="dashboard-panel hidden" id="adminPanel">
     <div class="admin-toolbar"><div class="dashboard-intro"><b data-ar="لوحة الإدارة" data-fr="Administration">لوحة الإدارة</b><span data-ar="مراقبة الحرفيين والطلبات والتقييمات وصلاحيات الشركاء." data-fr="Gérez les artisans, demandes, avis et accès partenaires.">مراقبة الحرفيين والطلبات والتقييمات وصلاحيات الشركاء.</span></div><button class="light" id="adminRefresh" type="button" data-ar="تحديث البيانات" data-fr="Actualiser">تحديث البيانات</button></div>
@@ -261,7 +272,7 @@ const supabaseClient = (window.supabase && window.KHIDMA_SUPABASE_CONFIG)
   : null;
 window.KHIDMA_SUPABASE = supabaseClient;
 let artisans=[],artisansLoaded=false,artisanLoadError="",directoryAccess=false,directoryAccessMessage="";
-let lang="ar",selectedJob="";
+let lang="ar",selectedJob="",khidmaInboxChannel=null;
 const $=s=>document.querySelector(s), t=(ar,fr)=>lang==="ar"?ar:fr;
 function render(){
  const q=$('#q').value.trim().toLowerCase(),city=$('#city').value.trim().toLowerCase();
@@ -456,6 +467,11 @@ $('#modalForm').onsubmit=async e=>{
   catch(err){alert(t("تعذر إرسال الرسالة: ","Impossible d’envoyer le message : ")+(err.message||""));}
   finally{$("#submitBtn").disabled=false;} return;
  }
+ if(kind==="admin_customer_message"){
+  const {error}=await supabaseClient.rpc("admin_send_customer_message",{p_customer_id:data.customer_id,p_title:data.message_title.trim(),p_body:data.message_body.trim()});
+  if(error){alert(t("تعذر إرسال الرسالة: ","Impossible d’envoyer le message : ")+error.message);return;}
+  $("#modal").classList.remove("open");alert(t("تم إرسال الرسالة داخل KHIDMA بنجاح.","Message envoyé dans KHIDMA."));await loadAdminDashboard();return;
+ }
  if(kind==="auth_signup"){
   if(!supabaseClient){alert(t("تعذر الاتصال بخدمة الحسابات. تحقق من إعدادات Supabase.","Connexion Supabase indisponible. Vérifiez la configuration."));return;}
   $('#submitBtn').disabled=true;
@@ -600,6 +616,7 @@ async function loadAdminDashboard(){
  const {data:allowed,error:accessError}=await supabaseClient.rpc("is_khidma_admin");
  if(accessError||allowed!==true){errorBox.textContent=t("ما عندكش صلاحية الدخول للوحة الإدارة.","Vous n’avez pas accès à l’administration.");errorBox.classList.remove("hidden");return;}
  $("#adminArtisans").innerHTML=$("#adminRequests").innerHTML=$("#adminReviews").innerHTML='<div class="dashboard-empty">'+t("كنحمّلو البيانات...","Chargement...")+'</div>';
+ const {data:owner}=await supabaseClient.rpc("is_khidma_owner");
  const [artisanResult,profileResult,requestResult,reviewResult,accountResult,metricsResult]=await Promise.all([
   supabaseClient.from("artisan_profiles").select("user_id,profession,city,bio,starting_price,is_active,created_at").order("created_at",{ascending:false}),
   supabaseClient.from("profiles").select("id,full_name,phone,role,created_at"),
@@ -620,7 +637,7 @@ async function loadAdminDashboard(){
   [artisans.filter(a=>!a.is_active).length,t("في انتظار التفعيل","En attente")],
   [metrics.requests_total??requests.length,t("الطلبات","Demandes")]
  ].map(x=>'<div class="admin-stat"><strong>'+x[0]+'</strong><span>'+x[1]+'</span></div>').join("");
- $("#adminAccounts").innerHTML=accounts.length?accounts.map(a=>'<article class="admin-card"><h4>'+safeText(a.full_name||t("بدون اسم","Sans nom"))+'</h4><span class="admin-badge">'+(a.role==="artisan"?t("حرفي","Artisan"):t("زبون","Client"))+'</span><p>'+safeText(a.email||"—")+' · '+safeText(a.phone||"—")+'</p><p>'+(a.role==="artisan"?safeText(a.profession||"—")+' · '+safeText(a.city||"—")+' · '+(a.artisan_active?t("مفعّل","Actif"):t("غير مفعّل","Inactif")):t("حساب زبون","Compte client"))+'</p><p class="admin-meta">'+(a.registered_at?new Date(a.registered_at).toLocaleString(lang==="ar"?"ar-MA":"fr-FR"):"—")+'</p></article>').join(""):'<div class="dashboard-empty">'+t("ما كاين حتى حساب مسجل.","Aucun compte inscrit.")+'</div>';
+ $("#adminAccounts").innerHTML=accounts.length?accounts.map(a=>'<article class="admin-card"><h4>'+safeText(a.full_name||t("بدون اسم","Sans nom"))+'</h4><span class="admin-badge">'+(a.role==="artisan"?t("حرفي","Artisan"):t("زبون","Client"))+'</span><p>'+safeText(a.email||"—")+' · '+safeText(a.phone||"—")+'</p><p>'+(a.role==="artisan"?safeText(a.profession||"—")+' · '+safeText(a.city||"—")+' · '+(a.artisan_active?t("مفعّل","Actif"):t("غير مفعّل","Inactif")):t("حساب زبون","Compte client"))+'</p><p class="admin-meta">'+(a.registered_at?new Date(a.registered_at).toLocaleString(lang==="ar"?"ar-MA":"fr-FR"):"—")+'</p>'+(a.role==="customer"?'<div class="actions"><button class="primary" type="button" onclick="adminComposeCustomerMessage(\''+a.user_id+'\')">'+t("إرسال رسالة","Envoyer un message")+'</button>'+(owner===true?'<button class="light" type="button" onclick="adminDeleteCustomer(\''+a.user_id+'\',\''+safeText(a.full_name||a.email||"")+'\')">'+t("حذف الحساب","Supprimer le compte")+'</button>':"")+'</div>':"")+'</article>').join(""):'<div class="dashboard-empty">'+t("ما كاين حتى حساب مسجل.","Aucun compte inscrit.")+'</div>';
  $("#adminArtisans").innerHTML=artisans.length?artisans.map(a=>{
   const p=people.get(a.user_id)||{};
   return '<article class="admin-card"><h4>'+safeText(p.full_name||t("حساب حرفي","Compte artisan"))+'</h4><span class="admin-badge">'+(a.is_active?t("مفعّل","Actif"):t("في انتظار التفعيل","En attente"))+'</span><p>'+safeText(a.profession)+' · '+safeText(a.city)+'</p><p>'+safeText(p.phone||"—")+' · '+safeText(a.bio||"")+'</p><div class="actions"><button class="'+(a.is_active?"light":"primary")+'" type="button" onclick="adminToggleArtisan(\''+a.user_id+'\','+(!a.is_active)+')">'+(a.is_active?t("إيقاف الحساب","Désactiver"):t("قبول وتفعيل","Approuver et activer"))+'</button></div></article>';
@@ -634,10 +651,37 @@ async function loadAdminDashboard(){
   const customer=people.get(r.customer_id)||{},artisan=people.get(r.artisan_id)||{};
   return '<article class="admin-card"><h4>★ '+Number(r.rating)+'/5 · '+safeText(artisan.full_name||t("حرفي","Artisan"))+'</h4><p>'+t("الزبون: ","Client : ")+safeText(customer.full_name||"—")+'</p><p>'+safeText(r.comment||t("بدون تعليق","Sans commentaire"))+'</p><p class="admin-meta">'+new Date(r.created_at).toLocaleDateString(lang==="ar"?"ar-MA":"fr-FR")+'</p></article>';
  }).join(""):'<div class="dashboard-empty">'+t("مازال ما كاين حتى تقييم.","Aucun avis pour le moment.")+'</div>';
- const {data:owner}=await supabaseClient.rpc("is_khidma_owner");
  $("#adminPartnerAccess").classList.toggle("hidden",owner!==true);
  if(owner===true)await loadAdminPartners();
 }
+function adminComposeCustomerMessage(userId){
+ const fields='<input type="hidden" name="customer_id" value="'+safeText(userId)+'"><div class="field"><label>'+t("عنوان الرسالة","Titre du message")+'</label><input name="message_title" maxlength="140" required value="'+t("رسالة من إدارة KHIDMA","Message de l’administration KHIDMA")+'"></div><div class="field"><label>'+t("نص الرسالة","Contenu du message")+'</label><textarea name="message_body" maxlength="3000" rows="5" required placeholder="'+t("اكتب رسالتك للزبون...","Écrivez votre message au client...")+'"></textarea></div>';
+ openModal(t("إرسال رسالة للزبون","Envoyer un message au client"),fields,"admin_customer_message");
+ $("#notice").textContent=t("الرسالة غادي توصل مباشرة لصندوق الرسائل داخل حساب الزبون.","Le message apparaîtra directement dans la boîte de réception du client.");
+ $("#submitBtn").textContent=t("إرسال الرسالة","Envoyer");
+}
+async function adminDeleteCustomer(userId,displayName){
+ if(!confirm(t("تحذير: حذف حساب ","Attention : supprimer le compte ")+displayName+t("؟ سيتم حذف طلباته ورسائله المرتبطة نهائياً. لا يمكن التراجع."," ? Ses demandes et messages associés seront supprimés définitivement. Cette action est irréversible.")))return;
+ const {error}=await supabaseClient.rpc("delete_khidma_customer",{p_customer_id:userId});
+ if(error){alert(t("تعذر حذف الحساب: ","Impossible de supprimer le compte : ")+error.message);return;}
+ alert(t("تم حذف حساب الزبون والبيانات المرتبطة به.","Compte client et données associées supprimés."));
+ await loadAdminDashboard();
+}
+async function loadCustomerNotifications(){
+ const target=$("#customerInbox");if(!target||!supabaseClient)return;
+ const {data:userData}=await supabaseClient.auth.getUser();if(!userData.user)return;
+ const {data,error}=await supabaseClient.from("khidma_notifications").select("id,title,body,kind,read_at,created_at").eq("recipient_id",userData.user.id).order("created_at",{ascending:false}).limit(30);
+ if(error){target.innerHTML='<div class="dashboard-empty">'+safeText(error.message)+'</div>';return;}
+ target.innerHTML=data?.length?data.map(n=>'<article class="inbox-item '+(n.read_at?'':'unread')+'"><strong>'+safeText(n.title)+'</strong><p>'+safeText(n.body)+'</p><small>'+new Date(n.created_at).toLocaleString(lang==="ar"?"ar-MA":"fr-FR")+(n.read_at?'':' · '+t("جديد","Nouveau"))+'</small>'+(n.read_at?'':'<button class="light" type="button" style="margin-top:9px;padding:7px 11px" onclick="markKhidmaNotificationRead(\''+n.id+'\')">'+t("تحديد كمقروءة","Marquer comme lu")+'</button>')+'</article>').join(""):'<div class="dashboard-empty">'+t("ما عندك حتى رسالة دابا.","Vous n’avez pas encore de message.")+'</div>';
+ if(!khidmaInboxChannel){
+  khidmaInboxChannel=supabaseClient.channel("khidma-inbox-"+userData.user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"khidma_notifications",filter:"recipient_id=eq."+userData.user.id},()=>loadCustomerNotifications()).subscribe();
+ }
+}
+async function markKhidmaNotificationRead(id){
+ const {error}=await supabaseClient.from("khidma_notifications").update({read_at:new Date().toISOString()}).eq("id",id);
+ if(error){alert(error.message);return;}await loadCustomerNotifications();
+}
+$("#refreshCustomerInbox")?.addEventListener("click",loadCustomerNotifications);
 async function adminToggleArtisan(userId,activate){
  const {error}=await supabaseClient.from("artisan_profiles").update({is_active:activate}).eq("user_id",userId);
  if(error){alert(t("تعذر تحديث حساب الحرفي: ","Impossible de modifier le compte : ")+error.message);return;}
@@ -840,7 +884,7 @@ async function openPersonalSpace(){
  $("#customerPanel").classList.toggle("hidden",isArtisan||isAdmin);$("#artisanPanel").classList.toggle("hidden",!isArtisan||isAdmin);
  $("#adminPanel").classList.toggle("hidden",!isAdmin);
  $("#dashboard").scrollIntoView({behavior:"smooth",block:"start"});
- if(isAdmin)await loadAdminDashboard();else if(isArtisan){await loadArtisanProfileEditor();await loadArtisanAvailability();await lookupArtisanOrders();}else await lookupCustomerOrders();
+ if(isAdmin)await loadAdminDashboard();else if(isArtisan){await loadArtisanProfileEditor();await loadArtisanAvailability();await lookupArtisanOrders();}else{await loadCustomerNotifications();await lookupCustomerOrders();}
 }
 async function lookupCustomerOrders(){
  const target=$("#customerOrders"),state=await currentUserAndRole();
