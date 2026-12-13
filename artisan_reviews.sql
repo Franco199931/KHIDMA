@@ -34,7 +34,7 @@ with check (
     where r.id = request_id
       and r.customer_id = auth.uid()
       and r.artisan_id = artisan_id
-      and r.status = 'accepted'
+      and r.status = 'completed'
   )
 );
 
