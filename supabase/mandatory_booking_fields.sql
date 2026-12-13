@@ -50,7 +50,7 @@ $$;
 
 drop trigger if exists service_requests_validate_required_fields on public.service_requests;
 create trigger service_requests_validate_required_fields
-before insert on public.service_requests
+before insert or update of phone, address, details, scheduled_at on public.service_requests
 for each row execute function public.validate_khidma_service_request();
 
 -- The customer request form must send phone, address, details and scheduled_at.
