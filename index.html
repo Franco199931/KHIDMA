@@ -204,7 +204,7 @@ body{background:#fff;color:var(--ref-blue);font-family:Tajawal,Arial,sans-serif}
 </style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 </head>
 <body>
-<header class="site-header"><a class="brand" href="#"><span class="brand-mark">⌂</span><span class="brand-name"><b>KHIDMA</b><small data-ar="خدمات بثقة" data-fr="Services en confiance">خدمات بثقة</small></span></a><nav><a href="#" data-ar="الرئيسية" data-fr="Accueil">الرئيسية</a><a href="#artisans" data-ar="عن المهنيين" data-fr="Professionnels">عن المهنيين</a><a href="#services" data-ar="الحرفيين والخدمات" data-fr="Services">الحرفيين والخدمات</a><a href="#dashboard" data-ar="متابعة الطلبات" data-fr="Suivi des demandes">متابعة الطلبات</a><a href="#how" data-ar="كيف تعمل" data-fr="Comment ça marche">كيف تعمل</a><a href="#contact" data-ar="تواصل معنا" data-fr="Contact">تواصل معنا</a></nav><div class="head-actions"><button class="lang-pill" id="lang">العربية 🇲🇦</button><button class="login-btn" id="loginBtn" data-ar="تسجيل الدخول" data-fr="Connexion">تسجيل الدخول</button><button class="login-btn hidden" id="headerLogout" data-ar="تسجيل الخروج" data-fr="Déconnexion">تسجيل الخروج</button><button class="register-btn" id="join" onclick="joinForm('customer')" data-ar="التسجيل كزبون" data-fr="Inscription client">التسجيل كزبون</button><button class="artisan-register-btn" id="joinArtisanTop" onclick="joinForm('artisan')" data-ar="التسجيل كحرفي" data-fr="Inscription artisan">التسجيل كحرفي</button></div></header>
+<header class="site-header"><a class="brand" href="#"><span class="brand-mark">⌂</span><span class="brand-name"><b>KHIDMA</b><small data-ar="خدمات بثقة" data-fr="Services en confiance">خدمات بثقة</small></span></a><nav><a href="#" data-ar="الرئيسية" data-fr="Accueil">الرئيسية</a><a href="#artisans" data-ar="عن المهنيين" data-fr="Professionnels">عن المهنيين</a><a href="#services" data-ar="الحرفيين والخدمات" data-fr="Services">الحرفيين والخدمات</a><a href="#dashboard" data-ar="متابعة الطلبات" data-fr="Suivi des demandes">متابعة الطلبات</a><a href="#how" data-ar="كيف تعمل" data-fr="Comment ça marche">كيف تعمل</a><a href="#contact" data-ar="تواصل معنا" data-fr="Contact">تواصل معنا</a></nav><div class="head-actions"><button class="lang-pill" id="lang">العربية 🇲🇦</button><button class="login-btn" id="loginBtn" data-ar="تسجيل الدخول" data-fr="Connexion">تسجيل الدخول</button><button class="login-btn hidden" id="headerLogout" data-ar="تسجيل الخروج" data-fr="Déconnexion">تسجيل الخروج</button><button class="register-btn" id="join" onclick="joinForm()" data-ar="إنشاء حساب" data-fr="Créer un compte">إنشاء حساب</button></div></header>
 <main class="wrap">
 <section class="hero hero-unique"><div class="hero-backdrop"></div><div class="hero-main-copy"><span class="hero-kicker" data-ar="KHIDMA · خدمات محلية فالمغرب" data-fr="KHIDMA · Services locaux au Maroc">KHIDMA · خدمات محلية فالمغرب</span><h1 data-ar="باغي شي خدمة؟<br><em>لقَى الحرفي المناسب.</em>" data-fr="Besoin d’un service ?<br><em>Trouvez le bon professionnel.</em>">باغي شي خدمة؟<br><em>لقَى الحرفي المناسب.</em></h1><p class="lead" data-ar="من السباكة للكهرباء والصباغة، اكتشف مهنيين قريبين منك وتواصل معاهم بسهولة." data-fr="Plomberie, électricité, peinture et plus : découvrez des professionnels près de chez vous et contactez-les facilement.">من السباكة للكهرباء والصباغة، اكتشف مهنيين قريبين منك وتواصل معاهم بسهولة.</p></div><div class="hero-search"><div class="search-field"><span>▦</span><select id="quickJob"><option value="">جميع الخدمات</option><option value="كهربائي">كهربائي</option><option value="سباك">سباك</option><option value="صباغ">صباغ</option><option value="نجار">نجار</option><option value="تنظيف">تنظيف</option><option value="تكييف">تكييف</option></select></div><div class="search-field"><span>⌖</span><input id="quickCity" value="طنجة" placeholder="اختار المدينة"></div><button class="hero-search-btn" id="quickFind" data-ar="بحث ⌕" data-fr="Rechercher ⌕">بحث ⌕</button></div><div class="legacy-search-state" hidden><input id="q"><input id="city" value="طنجة"><button id="search" type="button"></button></div><div class="hero-trust"><span>✓ <b data-ar="بحث مجاني" data-fr="Recherche gratuite">بحث مجاني</b></span><span>✓ <b data-ar="مهنيون محليون" data-fr="Professionnels locaux">مهنيون محليون</b></span><span>✓ <b data-ar="تواصل مباشر" data-fr="Contact direct">تواصل مباشر</b></span></div></section><div class="stats-strip"><div><b>⌁</b><strong data-ar="خدمات متنوعة" data-fr="Services variés">خدمات متنوعة</strong><small data-ar="اختار اللي محتاج" data-fr="Choisissez votre besoin">اختار اللي محتاج</small></div><div><b>♙</b><strong data-ar="حرفيون محليون" data-fr="Artisans locaux">حرفيون محليون</strong><small data-ar="قريبين من مدينتك" data-fr="Près de chez vous">قريبين من مدينتك</small></div><div><b>✓</b><strong data-ar="تواصل مباشر" data-fr="Contact direct">تواصل مباشر</strong><small data-ar="بلا وساطة معقدة" data-fr="Sans intermédiaire compliqué">بلا وساطة معقدة</small></div><div><b>◷</b><strong data-ar="وقت أقل للبحث" data-fr="Moins de recherche">وقت أقل للبحث</strong><small data-ar="كلشي فبلاصة وحدة" data-fr="Tout au même endroit">كلشي فبلاصة وحدة</small></div></div>
 
@@ -291,56 +291,30 @@ function profile(id){
  openModal(t("الملف المهني","Profil professionnel"),'<div class="profile-preview"><div class="profile-avatar">🛠️</div><div><h3>'+safeText(a.full_name)+'</h3><p>'+safeText(a.profession)+' · '+safeText(a.city)+'</p></div></div><div class="profile-facts"><div><small>'+t("الخدمة","Service")+'</small><b>'+safeText(a.profession)+'</b></div><div><small>'+t("الثمن الإرشادي","Prix indicatif")+'</small><b>'+price+'</b></div><div><small>'+t("المدينة","Ville")+'</small><b>'+safeText(a.city)+'</b></div></div><p class="profile-description">'+safeText(a.bio||t("لم يضف الحرفي وصفاً بعد.","Aucune description pour le moment."))+'</p><button type="button" class="primary profile-request" onclick="requestPublicArtisan(\''+safeText(a.artisan_id)+'\')">'+t("طلب الخدمة من هذا الحرفي","Demander ce service")+'</button>',"profile");
  $("#submitBtn").classList.add("hidden");$("#notice").classList.add("hidden");$("#cancel").textContent=t("إغلاق","Fermer");
 }
-function joinForm(role="customer"){
+function joinForm(role=null){
+ if(!role){
+  const choices='<div class="field"><label>'+t("اختار نوع الحساب اللي بغيتي تنشئ","Choisissez le type de compte à créer")+'</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px"><button type="button" class="primary" data-register-role="customer">'+t("اشتراك كزبون","Inscription client")+'</button><button type="button" class="light" data-register-role="artisan">'+t("اشتراك كحرفي","Inscription artisan")+'</button></div></div>';
+  openModal(t("إنشاء حساب جديد","Créer un compte"),choices,"auth_signup_choice");
+  $("#notice").textContent=t("اختار نوع الحساب. من بعد غادي تكمل معلومات التسجيل.","Choisissez le type de compte, puis renseignez vos informations."); $("#submitBtn").classList.add("hidden"); return;
+ }
  const artisan=role==="artisan";
- const fields=`<input type="hidden" name="role" value="${role}">
- <div class="field"><label>${t("الاسم الكامل","Nom complet")}</label><input name="full_name" autocomplete="name" required></div>
- <div class="field"><label>Email</label><input name="email" type="email" autocomplete="email" required></div>
- <div class="field"><label>${t("كلمة المرور (8 أحرف على الأقل)","Mot de passe (8 caractères minimum)")}</label><input name="password" type="password" minlength="8" autocomplete="new-password" required></div>
- <div class="field"><label>${t("رقم الهاتف (اختياري)","Téléphone (facultatif)")}</label><input name="phone" type="tel" autocomplete="tel"></div>
- ${artisan?`<div class="field"><label>${t("المهنة","Métier")}</label><select name="profession" required><option value="كهربائي">كهربائي</option><option value="سباك">سباك</option><option value="صباغ">صباغ</option><option value="نجار">نجار</option><option value="تنظيف">تنظيف</option><option value="تكييف">تكييف</option><option value="أخرى">أخرى</option></select></div>
- <div class="field"><label>${t("المدينة","Ville")}</label><input name="city" required value="طنجة"></div>
- <div class="field"><label>${t("وصف الخدمات","Description des services")}</label><textarea name="bio" required></textarea></div>`:""}`;
- openModal(artisan?t("إنشاء حساب حرفي","Créer un compte artisan"):t("إنشاء حساب زبون","Créer un compte client"),fields,"auth_signup");
- $('#notice').textContent=t("سيتم إنشاء حسابك في KHIDMA. قد يصلك رابط تأكيد عبر البريد الإلكتروني قبل تسجيل الدخول.","Votre compte KHIDMA sera créé. Un e-mail de confirmation peut être nécessaire avant la connexion.");
- $('#submitBtn').textContent=t("إنشاء الحساب","Créer le compte");
+ const fields='<input type="hidden" name="role" value="'+role+'"><div class="field"><label>'+t("الاسم الكامل","Nom complet")+'</label><input name="full_name" autocomplete="name" required></div><div class="field"><label>Email</label><input name="email" type="email" autocomplete="email" required></div><div class="field"><label>'+t("كلمة المرور (8 أحرف على الأقل)","Mot de passe (8 caractères minimum)")+'</label><input name="password" type="password" minlength="8" autocomplete="new-password" required></div><div class="field"><label>'+t("رقم الهاتف (اختياري)","Téléphone (facultatif)")+'</label><input name="phone" type="tel" autocomplete="tel"></div>'+(artisan?'<div class="field"><label>'+t("المهنة","Métier")+'</label><select name="profession" required><option value="كهربائي">كهربائي</option><option value="سباك">سباك</option><option value="صباغ">صباغ</option><option value="نجار">نجار</option><option value="تنظيف">تنظيف</option><option value="تكييف">تكييف</option><option value="أخرى">أخرى</option></select></div><div class="field"><label>'+t("المدينة","Ville")+'</label><input name="city" required value="طنجة"></div><div class="field"><label>'+t("وصف الخدمات","Description des services")+'</label><textarea name="bio" required></textarea></div>':'');
+ openModal(artisan?t("اشتراك كحرفي","Inscription artisan"):t("اشتراك كزبون","Inscription client"),fields,"auth_signup");
+ $("#notice").textContent=t("سيتم إنشاء حسابك في KHIDMA. قد يصلك رابط تأكيد عبر البريد الإلكتروني قبل تسجيل الدخول.","Votre compte KHIDMA sera créé. Un e-mail de confirmation peut être nécessaire avant la connexion."); $("#submitBtn").classList.remove("hidden"); $("#submitBtn").textContent=t("إنشاء الحساب","Créer le compte");
 }
-// Use delegated events for the login role chooser so the dynamically rendered buttons always respond.
+$("#formFields").addEventListener("click",e=>{const r=e.target.closest("[data-register-role]");if(r){e.preventDefault();joinForm(r.dataset.registerRole);return;}const l=e.target.closest("[data-login-role]");if(l){e.preventDefault();loginForm(l.dataset.loginRole);}});// Use delegated events for the login role chooser so the dynamically rendered buttons always respond.
 $('#formFields').addEventListener('click',e=>{
  const choice=e.target.closest('[data-login-role]');
  if(choice){e.preventDefault();loginForm(choice.dataset.loginRole);}
 });
-function loginForm(expectedRole=null){
- if(!expectedRole){
-  const choices=`<div class="field"><label>${t("اختار نوع الحساب للدخول","Choisissez votre espace de connexion")}</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px"><button type="button" class="primary" data-login-role="customer">${t("أنا زبون","Je suis client")}</button><button type="button" class="light" data-login-role="artisan">${t("أنا حرفي","Je suis artisan")}</button></div></div>`;
-  openModal(t("تسجيل الدخول","Connexion"),choices,"auth_login_choice");
-  $('#notice').textContent=t("اختار نوع الحساب ديالك قبل إدخال البريد الإلكتروني وكلمة المرور.","Choisissez votre type de compte avant de saisir vos identifiants.");
-  $('#submitBtn').classList.add("hidden");
-  return;
- }
- const fields=`<input type="hidden" name="expected_role" value="${expectedRole}"><div class="field"><label>Email</label><input id="loginEmail" name="email" type="email" autocomplete="email" required></div>
- <div class="field"><label>${t("كلمة المرور","Mot de passe")}</label><input name="password" type="password" autocomplete="current-password" required></div>
- <div style="text-align:left;margin-top:8px"><button type="button" class="light" id="forgotPasswordLink" style="padding:7px 0;border:0;background:transparent;color:#1260c9">${t("نسيت كلمة المرور؟","Mot de passe oublié ?")}</button></div>
- <button type="button" class="light" onclick="loginForm()" style="margin-top:10px">${t("رجوع لاختيار نوع الحساب","Retour au choix du compte")}</button>`;
- openModal(t("تسجيل الدخول","Connexion"),fields,"auth_login");
- $('#notice').textContent=expectedRole==="customer"?t("الدخول هنا مخصص لحساب الزبون فقط.","Cette connexion est réservée aux comptes clients."):t("الدخول هنا مخصص لحساب الحرفي فقط.","Cette connexion est réservée aux comptes artisans.");
- $('#submitBtn').classList.remove("hidden");
- $('#submitBtn').textContent=t("دخول","Se connecter");
- $('#forgotPasswordLink').onclick=async()=>{
-  const email=$('#loginEmail').value.trim();
-  if(!email){alert(t("دخل البريد الإلكتروني أولاً.","Saisissez d’abord votre adresse e-mail."));return;}
-  if(!supabaseClient){alert(t("تعذر الاتصال بخدمة الحسابات.","Service de comptes indisponible."));return;}
-  $('#forgotPasswordLink').disabled=true;
-  const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});
-  $('#forgotPasswordLink').disabled=false;
-  if(error){alert(error.message);return;}
-  alert(t("رسلنا لك رابط إعادة تعيين كلمة المرور. تفقد البريد الوارد وملف Spam.","Un lien de réinitialisation a été envoyé. Vérifiez votre boîte de réception et les spams."));
- };
-}
-async function refreshAuthButton(){
+function loginForm(){
+ const fields='<div class="field"><label>Email</label><input id="loginEmail" name="email" type="email" autocomplete="email" required></div><div class="field"><label>'+t("كلمة المرور","Mot de passe")+'</label><input name="password" type="password" autocomplete="current-password" required></div><div style="text-align:left;margin-top:8px"><button type="button" class="light" id="forgotPasswordLink" style="padding:7px 0;border:0;background:transparent;color:#1260c9">'+t("نسيت كلمة المرور؟","Mot de passe oublié ?")+'</button></div>';
+ openModal(t("تسجيل الدخول","Connexion"),fields,"auth_login"); $("#notice").textContent=t("دخل البريد الإلكتروني وكلمة المرور ديالك. غادي تدخل مباشرة للفضاء ديال حسابك.","Saisissez votre e-mail et votre mot de passe pour accéder à votre espace."); $("#submitBtn").classList.remove("hidden"); $("#submitBtn").textContent=t("دخول","Se connecter");
+ $("#forgotPasswordLink").onclick=async()=>{const email=$("#loginEmail").value.trim();if(!email){alert(t("دخل البريد الإلكتروني أولاً.","Saisissez d’abord votre adresse e-mail."));return;}if(!supabaseClient){alert(t("تعذر الاتصال بخدمة الحسابات.","Service de comptes indisponible."));return;}$("#forgotPasswordLink").disabled=true;const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});$("#forgotPasswordLink").disabled=false;if(error){alert(error.message);return;}alert(t("رسلنا لك رابط إعادة تعيين كلمة المرور. تفقد البريد الوارد وملف Spam.","Un lien de réinitialisation a été envoyé. Vérifiez votre boîte de réception et les spams."));};
+}async function refreshAuthButton(){
  if(!supabaseClient)return;
  const {data:{session}}=await supabaseClient.auth.getSession();
- const loginBtn=$("#loginBtn"),headerLogout=$("#headerLogout"),joinCustomer=$("#join"),joinArtisan=$("#joinArtisanTop"),presenceButton=$("#presenceToggle");
+ const loginBtn=$("#loginBtn"),headerLogout=$("#headerLogout"),joinCustomer=$("#join"),presenceButton=$("#presenceToggle");
  if(session){
   const {data:profile}=await supabaseClient.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
   const {data:adminAccess}=await supabaseClient.rpc("is_khidma_admin");
@@ -349,13 +323,13 @@ async function refreshAuthButton(){
   loginBtn.textContent=isAdmin?t("الإدارة","Administration"):(isArtisan?t("أنا حرفي","Je suis artisan"):t("أنا زبون","Je suis client"));
   loginBtn.title=t("فتح فضائك الشخصي","Ouvrir votre espace personnel");
   loginBtn.onclick=()=>$("#dashboard").scrollIntoView({behavior:"smooth",block:"start"});
-  headerLogout.classList.remove("hidden");joinCustomer.classList.add("hidden");joinArtisan.classList.add("hidden");
+  headerLogout.classList.remove("hidden");joinCustomer.classList.add("hidden");
   if(presenceButton)presenceButton.classList.toggle("hidden",!isArtisan||isAdmin);
  }else{
   loginBtn.textContent=t("تسجيل الدخول","Connexion");
   loginBtn.title="";
   headerLogout.classList.add("hidden");
-  joinCustomer.classList.remove("hidden");joinArtisan.classList.remove("hidden");
+  joinCustomer.classList.remove("hidden");
   if(presenceButton)presenceButton.classList.add("hidden");
  }
 }
@@ -442,11 +416,6 @@ $('#modalForm').onsubmit=async e=>{
   if(profileError||!profile){
    await supabaseClient.auth.signOut();$('#submitBtn').disabled=false;
    alert(t("ما قدرناش نتحققو من نوع الحساب. حاول مرة أخرى أو تواصل مع الدعم.","Impossible de vérifier le type de compte. Réessayez ou contactez le support."));return;
-  }
-  if(profile.role!==data.expected_role){
-   await supabaseClient.auth.signOut();$('#submitBtn').disabled=false;
-   alert(data.expected_role==="customer"?t("هاد الحساب مسجل كحرفي. اختار «أنا حرفي» للدخول.","Ce compte est enregistré comme artisan. Choisissez « Je suis artisan »."):t("هاد الحساب مسجل كزبون. اختار «أنا زبون» للدخول.","Ce compte est enregistré comme client. Choisissez « Je suis client »."));
-   return;
   }
   $('#submitBtn').disabled=false;$('#modal').classList.remove('open');e.target.reset();await refreshAuthButton();
   alert(t("مرحبا بك في KHIDMA!","Bienvenue sur KHIDMA !"));
