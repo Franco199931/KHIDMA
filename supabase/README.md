@@ -89,7 +89,15 @@ The production database applies `migrations/20261213_restrict_service_request_pa
 - The production database applies `migrations/20261213_customer_in_app_notifications_and_admin_controls.sql`.
 - Every newly created customer profile receives an automatic KHIDMA welcome message in the in-app inbox.
 - Customers can read only their own notifications; they can update only the read timestamp. Anonymous visitors cannot read the notification table.
-- Administrators can send a private in-app message to an individual customer through the `admin_send_customer_message` RPC. The RPC checks administrator access in the database.
-- Only the main owner can delete a customer account through `delete_khidma_customer`. This permanently deletes that customer's service requests and associated request conversations, and removes messages they sent in other conversations. The action cannot be undone.
+- Administrators can send a private in-app message to an individual customer or artisan through the `admin_send_customer_message` RPC. The RPC checks administrator access in the database.
+- Every new customer and artisan profile receives a role-specific welcome message in the in-app inbox. Artisans are told their profile must be reviewed before appearing in the directory.
+- Only the main owner can delete a customer or artisan account through `delete_khidma_customer`. Customer deletion removes their service requests; artisan deletion removes their offers and sent messages while keeping customer request history and clearing the assigned artisan reference. The account deletion cannot be undone.
 - The welcome trigger function has direct RPC execution revoked; it is intended to run only from the trusted profile-insert trigger.
 - Customer inbox updates subscribe to Supabase Realtime. The `khidma_notifications` table is included in the `supabase_realtime` publication.
+
+
+## Artisan request privacy (2026-12-13)
+
+- Unassigned requests are returned to an active matching artisan through `get_matching_service_requests()`, which deliberately omits the customer's street address and phone number.
+- Direct request-row reads are limited to the customer and the artisan assigned to that request. An artisan sees the full address only after accepting/being assigned to the request.
+- The `service_requests.phone` column has no SELECT privilege for authenticated browser users. Customers retrieve their own phone through the owner-checked `get_my_service_request_phone` RPC. Do not grant direct SELECT on this column.
