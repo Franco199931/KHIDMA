@@ -734,7 +734,7 @@ async function lookupArtisanOrders(){
  if(artisanError||!artisan){target.innerHTML='<div class="dashboard-empty">'+t("الملف المهني ديالك مازال ما تكوّنش.","Votre profil artisan n’est pas encore créé.")+'</div>';return;}
  if(!artisan.is_active){target.innerHTML='<div class="dashboard-empty">'+t("حسابك الحرفي في انتظار تفعيل الإدارة. من بعد التفعيل غادي تبان ليك الطلبات المطابقة للمهنة والمدينة ديالك.","Votre compte artisan attend l’activation de l’administration. Les demandes correspondantes apparaîtront après activation.")+'</div>';return;}
  target.innerHTML='<div class="dashboard-empty">'+t("كنحمّلو الطلبات...","Chargement des demandes...")+'</div>';
- const {data,error}=await supabaseClient.from("service_requests").select("*").order("created_at",{ascending:false});
+ const {data,error}=await supabaseClient.from("service_requests").select("id,customer_id,artisan_id,service,city,address,preferred_time,scheduled_at,details,status,created_at,updated_at").order("created_at",{ascending:false});
  if(error){target.innerHTML='<div class="dashboard-empty">'+safeText(error.message)+'</div>';return;}
  const rows=data.filter(o=>o.artisan_id===state.user.id||(o.artisan_id===null&&o.status==="new"&&o.city.trim().toLowerCase()===artisan.city.trim().toLowerCase()&&o.service.trim().toLowerCase()===artisan.profession.trim().toLowerCase()));
  target.innerHTML=rows.length?rows.map(o=>orderCard(o,"artisan")).join(""):'<div class="dashboard-empty">'+t("ما كايناش طلبات جديدة مطابقة للمهنة والمدينة ديالك دابا.","Aucune nouvelle demande ne correspond à votre métier et votre ville pour le moment.")+'</div>';
