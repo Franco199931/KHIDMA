@@ -27,6 +27,10 @@ begin
     raise exception 'Service date and appointment time are required.';
   end if;
 
+  if new.scheduled_at <= now() then
+    raise exception 'Service appointment must be in the future.';
+  end if;
+
   local_appointment := new.scheduled_at at time zone 'Africa/Casablanca';
 
   if local_appointment::date < (now() at time zone 'Africa/Casablanca')::date then
