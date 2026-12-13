@@ -327,7 +327,7 @@ async function requestService(job,name,artisanId=""){
 function profile(id){
  const a=artisans.find(x=>x.artisan_id===id);if(!a)return;
  const price=a.starting_price!==null&&a.starting_price!==undefined?safeText(a.starting_price)+" "+t("درهم","MAD"):t("حسب الخدمة","Selon le service");
- openModal(t("الملف المهني","Profil professionnel"),'<div class="profile-preview"><div class="profile-avatar">'+(validArtisanPhoto(a.photo_url)?'<img src="'+safeText(a.photo_url)+'" alt="'+safeText(a.full_name)+'">":'🛠️')+'</div><div><h3>'+safeText(a.full_name)+'</h3><p>'+safeText(a.profession)+' · '+safeText(a.city)+'</p></div></div><div class="profile-facts"><div><small>'+t("الخدمة","Service")+'</small><b>'+safeText(a.profession)+'</b></div><div><small>'+t("الثمن الإرشادي","Prix indicatif")+'</small><b>'+price+'</b></div><div><small>'+t("المدينة","Ville")+'</small><b>'+safeText(a.city)+'</b></div></div><p class="profile-description">'+safeText(a.bio||t("لم يضف الحرفي وصفاً بعد.","Aucune description pour le moment."))+'</p><button type="button" class="primary profile-request" onclick="requestPublicArtisan(\''+safeText(a.artisan_id)+'\')">'+t("طلب الخدمة من هذا الحرفي","Demander ce service")+'</button>',"profile");
+ openModal(t("الملف المهني","Profil professionnel"),'<div class="profile-preview"><div class="profile-avatar">'+(validArtisanPhoto(a.photo_url)?'<img src="'+safeText(a.photo_url)+'" alt="'+safeText(a.full_name)+'">':'🛠️')+'</div><div><h3>'+safeText(a.full_name)+'</h3><p>'+safeText(a.profession)+' · '+safeText(a.city)+'</p></div></div><div class="profile-facts"><div><small>'+t("الخدمة","Service")+'</small><b>'+safeText(a.profession)+'</b></div><div><small>'+t("الثمن الإرشادي","Prix indicatif")+'</small><b>'+price+'</b></div><div><small>'+t("المدينة","Ville")+'</small><b>'+safeText(a.city)+'</b></div></div><p class="profile-description">'+safeText(a.bio||t("لم يضف الحرفي وصفاً بعد.","Aucune description pour le moment."))+'</p><button type="button" class="primary profile-request" onclick="requestPublicArtisan(\''+safeText(a.artisan_id)+'\')">'+t("طلب الخدمة من هذا الحرفي","Demander ce service")+'</button>',"profile");
  $("#submitBtn").classList.add("hidden");$("#notice").classList.add("hidden");$("#cancel").textContent=t("إغلاق","Fermer");
 }
 function joinForm(role=null){
@@ -772,6 +772,7 @@ async function loadArtisanProfileEditor(){
  const preview=$("#artisanPhotoPreview"),placeholder=$("#artisanPhotoPlaceholder");
  if(validArtisanPhoto(a.photo_url)){preview.src=a.photo_url;preview.classList.remove("hidden");placeholder.classList.add("hidden");}
  else{preview.removeAttribute("src");preview.classList.add("hidden");placeholder.classList.remove("hidden");}
+ form.elements.artisan_photo.onchange=()=>{const file=form.elements.artisan_photo.files?.[0];if(!file)return;preview.src=URL.createObjectURL(file);preview.classList.remove("hidden");placeholder.classList.add("hidden");};
 }
 async function currentUserAndRole(){
  if(!supabaseClient)return {error:t("Supabase غير متصل.","Supabase n’est pas connecté.")};
