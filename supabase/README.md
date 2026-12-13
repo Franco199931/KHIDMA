@@ -55,3 +55,7 @@ Do not blindly rerun setup scripts on an existing database. The live project alr
 ## Verification status
 
 GitHub Actions checks JavaScript syntax and basic HTML structure/responsive markers. Database advisor checks are run after schema changes. These checks do not replace real end-to-end testing with separate customer and artisan accounts, testing on mobile devices, or a legal review of the privacy policy and terms before launch.
+
+## Artisan approval safeguard
+
+The production database applies `migrations/20261213_reapprove_artisan_profile_changes.sql`. When an artisan changes their public profession or city, the profile is automatically deactivated until an administrator reviews and re-approves it. Artisans cannot change their own activation status. This prevents an approved provider from silently changing the service/city shown to customers without review.
