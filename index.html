@@ -272,7 +272,7 @@ const supabaseClient = (window.supabase && window.KHIDMA_SUPABASE_CONFIG)
   : null;
 window.KHIDMA_SUPABASE = supabaseClient;
 let artisans=[],artisansLoaded=false,artisanLoadError="",directoryAccess=false,directoryAccessMessage="";
-let lang="ar",selectedJob="",khidmaInboxChannel=null;
+let lang="ar",selectedJob="",khidmaInboxChannel=null,khidmaInboxChannelUserId=null;
 const $=s=>document.querySelector(s), t=(ar,fr)=>lang==="ar"?ar:fr;
 function render(){
  const q=$('#q').value.trim().toLowerCase(),city=$('#city').value.trim().toLowerCase();
@@ -410,6 +410,7 @@ async function logoutCurrentUser(){
  if(!supabaseClient)return;
  const {error}=await supabaseClient.auth.signOut();
  if(error){alert(error.message);return;}
+ if(khidmaInboxChannel){await supabaseClient.removeChannel(khidmaInboxChannel);khidmaInboxChannel=null;khidmaInboxChannelUserId=null;}
  await refreshAuthButton();
  $("#personalName").textContent=t("مرحبا بك","Bienvenue");
  $("#personalDetails").textContent=t("سجل الدخول لعرض معلومات حسابك.","Connectez-vous pour afficher votre compte.");
@@ -673,7 +674,11 @@ async function loadCustomerNotifications(){
  const {data,error}=await supabaseClient.from("khidma_notifications").select("id,title,body,kind,read_at,created_at").eq("recipient_id",userData.user.id).order("created_at",{ascending:false}).limit(30);
  if(error){target.innerHTML='<div class="dashboard-empty">'+safeText(error.message)+'</div>';return;}
  target.innerHTML=data?.length?data.map(n=>'<article class="inbox-item '+(n.read_at?'':'unread')+'"><strong>'+safeText(n.title)+'</strong><p>'+safeText(n.body)+'</p><small>'+new Date(n.created_at).toLocaleString(lang==="ar"?"ar-MA":"fr-FR")+(n.read_at?'':' · '+t("جديد","Nouveau"))+'</small>'+(n.read_at?'':'<button class="light" type="button" style="margin-top:9px;padding:7px 11px" onclick="markKhidmaNotificationRead(\''+n.id+'\')">'+t("تحديد كمقروءة","Marquer comme lu")+'</button>')+'</article>').join(""):'<div class="dashboard-empty">'+t("ما عندك حتى رسالة دابا.","Vous n’avez pas encore de message.")+'</div>';
+ if(khidmaInboxChannel&&khidmaInboxChannelUserId!==userData.user.id){
+  await supabaseClient.removeChannel(khidmaInboxChannel);khidmaInboxChannel=null;khidmaInboxChannelUserId=null;
+ }
  if(!khidmaInboxChannel){
+  khidmaInboxChannelUserId=userData.user.id;
   khidmaInboxChannel=supabaseClient.channel("khidma-inbox-"+userData.user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"khidma_notifications",filter:"recipient_id=eq."+userData.user.id},()=>loadCustomerNotifications()).subscribe();
  }
 }
