@@ -280,9 +280,44 @@ function openReviewForm(requestId){
 document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{document.querySelectorAll('.card').forEach(x=>x.classList.remove('active'));c.classList.add('active');selectedJob=c.dataset.name;$('#q').value=selectedJob;render();$('#artisans').scrollIntoView({behavior:'smooth'});});
 $('#search').onclick=()=>{selectedJob="";document.querySelectorAll('.card').forEach(x=>x.classList.remove('active'));render();$('#artisans').scrollIntoView({behavior:'smooth'});};$('#q').oninput=render;$('#city').oninput=render;
 function openModal(title,fields,kind){$('#modalTitle').textContent=title;$('#formFields').innerHTML=fields;$('#modal').classList.add('open');$('#modalForm').dataset.kind=kind;$('#submitBtn').classList.remove('hidden');$('#notice').classList.remove('hidden');$('#cancel').textContent=t("إلغاء","Annuler");}
-function requestService(job,name,artisanId=""){
-openModal(t("طلب خدمة","Demande de service"),`<div class="field"><label>${t("الخدمة","Service")}</label><input name="service" required value="${job}" readonly></div><div class="field"><label>${t("الحرفي","Artisan")}</label><input name="artisan" value="${name}" readonly></div><input type="hidden" name="artisan_id" value="${safeText(artisanId)}"><div class="field"><label>${t("المدينة","Ville")}</label><input name="city" required value="${$("#city").value||"طنجة"}" readonly></div><div class="field"><label>${t("رقم الهاتف","Téléphone")}</label><input name="phone" required type="tel" pattern="0[5-7][0-9]{8}" placeholder="06XXXXXXXX"></div><div class="field"><label>${t("عنوان الخدمة أو الحي","Adresse ou quartier")}</label><input name="address" required placeholder="${t("مثلاً: إيبيريا، طنجة","Ex. Iberia, Tanger")}"></div><div class="field"><label>${t("تاريخ الخدمة","Date souhaitée")}</label><input name="service_date" type="date" min="${(()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)})()}" required></div><div class="field"><label>${t("الساعة المناسبة","Heure souhaitée")}</label><select name="preferred_time" required><option value="">${t("اختار الساعة","Choisir une heure")}</option>${Array.from({length:10},(_,i)=>{const h=String(i+9).padStart(2,"0")+":00";return `<option value="${h}">${h}</option>`;}).join("")}</select></div><div class="field"><label>${t("وصف الخدمة","Description")}</label><textarea name="details" required></textarea></div>`,"request");
- $('#notice').textContent=t("سيتم حفظ الطلب في حسابك على KHIDMA. خاصك تسجل الدخول بحساب زبون قبل الإرسال.","Votre demande sera enregistrée dans votre compte KHIDMA. Connectez-vous avec un compte client avant l’envoi.");
+async function requestService(job,name,artisanId=""){
+ let availability=[];
+ if(artisanId&&supabaseClient){
+  const {data,error}=await supabaseClient.from("artisan_availability").select("day_of_week,start_time,end_time,is_available").eq("artisan_id",artisanId).eq("is_available",true);
+  if(error){alert(t("تعذر تحميل أوقات الحرفي: ","Impossible de charger les disponibilités de l’artisan : ")+error.message);return;}
+  availability=data||[];
+ }
+ const today=(()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)})();
+ openModal(t("طلب خدمة","Demande de service"),`<div class="field"><label>${t("الخدمة","Service")}</label><input name="service" required value="${safeText(job)}" readonly></div><div class="field"><label>${t("الحرفي","Artisan")}</label><input name="artisan" value="${safeText(name)}" readonly></div><input type="hidden" name="artisan_id" value="${safeText(artisanId)}"><div class="field"><label>${t("المدينة","Ville")}</label><input name="city" required value="${$("#city").value||"طنجة"}" readonly></div><div class="field"><label>${t("رقم الهاتف","Téléphone")}</label><input name="phone" required type="tel" pattern="0[5-7][0-9]{8}" placeholder="06XXXXXXXX"></div><div class="field"><label>${t("عنوان الخدمة أو الحي","Adresse ou quartier")}</label><input name="address" required placeholder="${t("مثلاً: إيبيريا، طنجة","Ex. Iberia, Tanger")}"></div><div class="field"><label>${t("تاريخ الخدمة","Date souhaitée")}</label><input name="service_date" type="date" min="${today}" required></div><div class="field"><label>${t("الساعة المناسبة","Heure souhaitée")}</label><select name="preferred_time" required><option value="">${t("اختار التاريخ أولاً","Choisissez d’abord une date")}</option></select></div><div class="field"><label>${t("وصف الخدمة","Description")}</label><textarea name="details" required></textarea></div>`,"request");
+ const dateInput=$('#formFields [name="service_date"]'),timeSelect=$('#formFields [name="preferred_time"]');
+ const refreshTimes=()=>{
+  const date=dateInput.value;
+  timeSelect.innerHTML="";
+  const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent=t("اختار الساعة","Choisir une heure");timeSelect.appendChild(placeholder);
+  if(!date){placeholder.textContent=t("اختار التاريخ أولاً","Choisissez d’abord une date");return;}
+  let hours=[];
+  if(artisanId){
+   const day=new Date(date+"T12:00:00").getDay();
+   const daySlots=availability.filter(slot=>Number(slot.day_of_week)===day);
+   for(let hour=9;hour<=18;hour++){
+    const time=String(hour).padStart(2,"0")+":00";
+    const available=daySlots.some(slot=>time+":00">=String(slot.start_time).slice(0,8)&&time+":00"<String(slot.end_time).slice(0,8));
+    if(available)hours.push(time);
+   }
+  }else{
+   hours=Array.from({length:10},(_,i)=>String(i+9).padStart(2,"0")+":00");
+  }
+  if(!hours.length){
+   placeholder.textContent=artisanId?t("الحرفي ما متوفرش فهاد النهار. اختار تاريخ آخر.","Cet artisan n’est pas disponible ce jour. Choisissez une autre date."):t("ما كايناش أوقات متاحة.","Aucun horaire disponible.");
+   return;
+  }
+  hours.forEach(time=>{const option=document.createElement("option");option.value=time;option.textContent=time;timeSelect.appendChild(option);});
+ };
+ dateInput.addEventListener("change",refreshTimes);
+ refreshTimes();
+ $('#notice').textContent=artisanId
+  ?t("اختار غير تاريخ وساعة من الأوقات المتاحة عند الحرفي. خاصك تسجل الدخول بحساب زبون قبل الإرسال.","Choisissez une date et une heure parmi les disponibilités de l’artisan. Connectez-vous avec un compte client avant l’envoi.")
+  :t("سيتم حفظ الطلب في حسابك على KHIDMA. خاصك تسجل الدخول بحساب زبون قبل الإرسال.","Votre demande sera enregistrée dans votre compte KHIDMA. Connectez-vous avec un compte client avant l’envoi.");
 }
 function profile(id){
  const a=artisans.find(x=>x.artisan_id===id);if(!a)return;
