@@ -72,3 +72,13 @@ The production database applies `migrations/20261213_restrict_chat_to_active_req
 ## Service request update integrity
 
 The production database applies `migrations/20261213_restrict_service_request_participant_updates.sql`. Customers can edit only their own unassigned new request details; the customer-only offer acceptance flow can update only the agreed-price fields. Artisans can claim eligible new requests and mark their accepted requests as completed, but cannot rewrite customer contact details, addresses, descriptions, or appointment data. Administrators retain moderation controls.
+
+
+## Directory privacy and admin analytics (2026-12-13)
+
+- Visitors who are not signed in can browse service categories only; artisan profiles are not returned to anonymous users.
+- The artisan directory RPC is restricted to authenticated customer accounts. Artisan accounts and visitors cannot call it successfully.
+- Registration creates the profile through the trusted Auth trigger; authenticated clients cannot insert their own profile row or assign a role.
+- The `khidma_site_visits` table stores one anonymous visit identifier per browser tab session and the landing path. It does not store IP addresses or personal identifiers. Only the admin metrics RPC can read the total.
+- `get_khidma_admin_accounts()` returns account email, name, phone, role, registration date and artisan niche/status only after checking admin authorization.
+- `get_khidma_admin_metrics()` returns total visits, accounts, customer accounts, artisan accounts and service requests. Keep both admin RPCs restricted to authenticated users and admin-checked in the function body.
