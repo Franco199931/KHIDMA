@@ -65,6 +65,7 @@ end; $$;
 drop trigger if exists khidma_customer_welcome on public.profiles;
 create trigger khidma_customer_welcome after insert on public.profiles
 for each row execute function public.create_khidma_welcome_notification();
+revoke all on function public.create_khidma_welcome_notification() from public, anon, authenticated;
 
 do $$
 begin
