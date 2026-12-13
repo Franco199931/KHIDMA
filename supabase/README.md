@@ -68,3 +68,7 @@ The production database also includes `migrations/20261213_allow_artisan_profile
 ## Request chat and offer safeguards
 
 The production database applies `migrations/20261213_restrict_chat_to_active_requests_and_pending_offers.sql`. Artisan price offers can only be created with `pending` status; acceptance remains a customer-only database operation. Private chat reads and sends are restricted at the database level to the customer and assigned artisan while the request is `accepted` or `completed`, matching the frontend workflow.
+
+## Service request update integrity
+
+The production database applies `migrations/20261213_restrict_service_request_participant_updates.sql`. Customers can edit only their own unassigned new request details; the customer-only offer acceptance flow can update only the agreed-price fields. Artisans can claim eligible new requests and mark their accepted requests as completed, but cannot rewrite customer contact details, addresses, descriptions, or appointment data. Administrators retain moderation controls.
