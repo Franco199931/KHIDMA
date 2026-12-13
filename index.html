@@ -669,7 +669,7 @@ async function adminDeleteCustomer(userId){
  await loadAdminDashboard();
 }
 async function loadCustomerNotifications(){
- const target=$("#customerInbox")||$("#artisanInbox");if(!target||!supabaseClient)return;
+ const artisanPanel=$("#artisanPanel");const target=artisanPanel&&!artisanPanel.classList.contains("hidden")?$("#artisanInbox"):$("#customerInbox");if(!target||!supabaseClient)return;
  const {data:userData}=await supabaseClient.auth.getUser();if(!userData.user)return;
  const {data,error}=await supabaseClient.from("khidma_notifications").select("id,title,body,kind,read_at,created_at").eq("recipient_id",userData.user.id).order("created_at",{ascending:false}).limit(30);
  if(error){target.innerHTML='<div class="dashboard-empty">'+safeText(error.message)+'</div>';return;}
