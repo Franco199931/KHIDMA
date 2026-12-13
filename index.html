@@ -377,7 +377,7 @@ function loginForm(){
   const isArtisan=profile?.role==="artisan";
   loginBtn.textContent=isAdmin?t("الإدارة","Administration"):(isArtisan?t("أنا حرفي","Je suis artisan"):t("أنا زبون","Je suis client"));
   loginBtn.title=t("فتح فضائك الشخصي","Ouvrir votre espace personnel");
-  loginBtn.onclick=()=>$("#dashboard").scrollIntoView({behavior:"smooth",block:"start"});
+  loginBtn.onclick=()=>openPersonalSpace();
   headerLogout.classList.remove("hidden");joinCustomer.classList.add("hidden");
   if(presenceButton)presenceButton.classList.toggle("hidden",!isArtisan||isAdmin);
  }else{
@@ -392,7 +392,7 @@ function loginForm(){
 $('#loginBtn').onclick=async()=>{
  if(!supabaseClient){alert(t("تعذر الاتصال بخدمة الحسابات. حاول لاحقاً.","Service de comptes indisponible. Réessayez plus tard."));return;}
  const {data:{session}}=await supabaseClient.auth.getSession();
- if(session){$("#dashboard").scrollIntoView({behavior:"smooth",block:"start"});return;}
+ if(session){await openPersonalSpace();return;}
  loginForm();
 };
 async function logoutCurrentUser(){
