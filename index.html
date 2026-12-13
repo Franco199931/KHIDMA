@@ -597,10 +597,10 @@ function orderCard(o,mode,artisanContact=null,hasReview=false){
  const actions=mode==="artisan"&&o.status==="new"&&!o.artisan_id?'<div class="order-actions"><button class="primary" type="button" onclick="claimRequest(\''+safeText(o.id)+'\')">'+t("قبول الطلب","Accepter la demande")+'</button></div>':"";
  const phoneLinks=artisanContact?artisanPhoneLinks(artisanContact.artisan_phone):{tel:"",wa:""};
  const phoneActions=phoneLinks.tel?'<div class="contact-actions"><a href="tel:'+safeText(phoneLinks.tel)+'">'+t("اتصال","Appeler")+'</a>'+(phoneLinks.wa?'<a href="https://wa.me/'+phoneLinks.wa+'" target="_blank" rel="noopener noreferrer">'+t("واتساب","WhatsApp")+'</a>':"")+'</div>':"";
- const contact=mode==="customer"&&o.status==="accepted"&&o.artisan_id&&artisanContact?'<div class="artisan-contact"><strong>'+t("معلومات الحرفي","Coordonnées de l’artisan")+'</strong><br>'+t("الاسم: ","Nom : ")+safeText(artisanContact.artisan_name)+'<br>'+t("الهاتف: ","Téléphone : ")+safeText(artisanContact.artisan_phone)+'<br>'+t("المهنة: ","Métier : ")+safeText(artisanContact.artisan_profession)+phoneActions+'</div>':"";
+ const contact="";
  const reviewAction=mode==="customer"&&o.status==="accepted"&&o.artisan_id?(hasReview?'<div class="order-actions"><span class="pill">'+t("تم إرسال التقييم","Évaluation envoyée")+'</span></div>':'<div class="order-actions"><button class="light" type="button" onclick="openReviewForm(\''+safeText(o.id)+'\')">★ '+t("قيّم الخدمة بعد إنجازها","Évaluer après la prestation")+'</button></div>'):"";
  const editAction=mode==="customer"&&o.status==="new"&&!o.artisan_id?'<div class="order-actions"><button class="light" type="button" onclick="editCustomerRequest(\''+safeText(o.id)+'\')">'+t("تعديل معلومات الطلب","Modifier ma demande")+'</button></div>':"";
- return '<article class="order-card"><div class="order-top"><strong>'+title+'</strong><span class="order-status '+statusClass(o.status)+'">'+status+'</span></div><div class="order-meta">'+(mode==="customer"?t("الحالة: ","Statut : "):t("هاتف الزبون: ","Téléphone client : "))+who+'<br>'+t("المدينة: ","Ville : ")+safeText(o.city)+' · '+t("التاريخ: ","Date : ")+date+'<br>'+t("العنوان: ","Adresse : ")+safeText(o.address)+'<br>'+t("الوقت المناسب: ","Disponibilité : ")+safeText(o.preferred_time||"—")+'<br>'+t("التفاصيل: ","Détails : ")+safeText(o.details)+'</div>'+contact+actions+editAction+reviewAction+'</article>';
+ return '<article class="order-card"><div class="order-top"><strong>'+title+'</strong><span class="order-status '+statusClass(o.status)+'">'+status+'</span></div><div class="order-meta">'+(mode==="customer"?t("الحالة: ","Statut : "):t("الطلب من: ","Demande de : "))+who+'<br>'+t("المدينة: ","Ville : ")+safeText(o.city)+' · '+t("التاريخ: ","Date : ")+date+'<br>'+t("العنوان: ","Adresse : ")+safeText(o.address)+'<br>'+t("الوقت المناسب: ","Disponibilité : ")+safeText(o.preferred_time||"—")+'<br>'+t("التفاصيل: ","Détails : ")+safeText(o.details)+'</div>'+contact+actions+editAction+(o.status==="accepted"&&o.artisan_id?'<div class="order-actions"><button class="primary" type="button" onclick="openRequestChat(\\\''+safeText(o.id)+'\\\')">💬 '+t("فتح المحادثة","Ouvrir le chat")+'</button></div>':"")+reviewAction+'</article>';
 }
 async function openRequestChat(requestId){
  const state=await currentUserAndRole(); if(state.error){alert(state.error);return;}
@@ -721,16 +721,10 @@ async function lookupCustomerOrders(){
  target.innerHTML='<div class="dashboard-empty">'+t("كنحمّلو الطلبات...","Chargement des demandes...")+'</div>';
  const {data,error}=await supabaseClient.from("service_requests").select("*").eq("customer_id",state.user.id).order("created_at",{ascending:false});
  if(error){target.innerHTML='<div class="dashboard-empty">'+safeText(error.message)+'</div>';return;}
- const {data:contacts,error:contactError}=await supabaseClient.rpc("get_my_assigned_artisan_contacts");
- if(contactError)console.error("KHIDMA artisan contact lookup:",contactError.message);
- const contactByRequest=new Map((contacts||[]).map(contact=>[contact.request_id,contact]));
  const {data:reviews,error:reviewsError}=await supabaseClient.from("artisan_reviews").select("request_id").eq("customer_id",state.user.id);
  if(reviewsError)console.warn("KHIDMA customer reviews:",reviewsError.message);
  const reviewedRequests=new Set((reviews||[]).map(review=>review.request_id));
- target.innerHTML=data.length?data.map(o=>orderCard(o,"customer",contactByRequest.get(o.id)||null,reviewedRequests.has(o.id))).join(""):'<div class="dashboard-empty">'+t("مازال ما عندك حتى طلب. اختار الخدمة اللي محتاج وقدم طلبك.","Vous n’avez pas encore de demande. Choisissez un service pour commencer.")+'</div>';
- if(contactError&&data.some(o=>o.status==="accepted"&&o.artisan_id)){
-  target.insertAdjacentHTML("afterbegin",'<div class="dashboard-empty">'+t("تعذر تحميل معلومات الحرفي حالياً. حدّث الصفحة وحاول مرة أخرى.","Impossible de charger les coordonnées de l’artisan. Actualisez la page et réessayez.")+'</div>');
- }
+ target.innerHTML=data.length?data.map(o=>orderCard(o,"customer",null,reviewedRequests.has(o.id))).join(""):'<div class="dashboard-empty">'+t("مازال ما عندك حتى طلب. اختار الخدمة اللي محتاج وقدم طلبك.","Vous n’avez pas encore de demande. Choisissez un service pour commencer.")+'</div>';
 }
 async function lookupArtisanOrders(){
  const target=$("#artisanOrders"),state=await currentUserAndRole();
