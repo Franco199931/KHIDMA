@@ -17,9 +17,9 @@ Run the SQL files in this order in Supabase → SQL Editor. Each script is store
 9. `production_booking_safeguards.sql` — validates artisan/service/city matching, enforces the artisan's available appointment window, prevents double-booking, and allows reviews only after a request is completed.
 10. `tangier_live_map.sql` — creates opt-in live artisan presence for Tangier.
 11. `access_controls.sql` — applies the final customer-edit and artisan-profile update permissions.
-12. `assigned_artisan_contact.sql` — provides the customer-only contact lookup for an accepted artisan.
+12. `assigned_artisan_contact.sql` — provides the customer-only assigned artisan name/profession lookup without exposing phone numbers.
 
-**Important:** if earlier scripts have already been run, do not blindly rerun everything. Run only the missing scripts, in the order above. In particular, the booking UI depends on `booking_chat.sql`, `mandatory_booking_fields.sql`, and `production_booking_safeguards.sql`. The final safeguards migration assumes the tables from the earlier scripts already exist.
+**Important:** if earlier scripts have already been run, do not blindly rerun everything. Run only the missing scripts, in the order above. In particular, the booking UI depends on `booking_chat.sql`, `mandatory_booking_fields.sql`, and `production_booking_safeguards.sql`. The final safeguards migration assumes the tables from the earlier scripts already exist. It also revokes direct SELECT access to request phone numbers; customers retrieve only their own request phone through a protected RPC, while artisan/customer communication stays in KHIDMA.
 
 Keep artisan profiles inactive until an administrator has reviewed and approved them. Never add admin status in frontend code or expose a Supabase `service_role` secret. Admin permissions are enforced by database functions and Row Level Security.
 
