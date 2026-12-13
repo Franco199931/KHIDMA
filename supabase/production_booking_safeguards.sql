@@ -160,3 +160,6 @@ $$;
 
 revoke all on function public.get_my_service_request_phone(uuid) from public, anon;
 grant execute on function public.get_my_service_request_phone(uuid) to authenticated;
+
+-- Retire the older RPC that exposed the assigned artisan phone number.
+drop function if exists public.get_my_assigned_artisan_contacts();
