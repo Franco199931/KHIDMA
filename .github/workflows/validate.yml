@@ -22,10 +22,10 @@ jobs:
           import pathlib
           import re
           html = pathlib.Path("index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script(?:\\s[^>]*)?>(.*?)</script>", html, re.S | re.I)
+          scripts = re.findall(r"<script(?:\s[^>]*)?>(.*?)</script>", html, re.S | re.I)
           if not scripts:
               raise SystemExit("No inline JavaScript found in index.html")
-          pathlib.Path("/tmp/khidma-inline.js").write_text("\\n".join(scripts), encoding="utf-8")
+          pathlib.Path("/tmp/khidma-inline.js").write_text("\n".join(scripts), encoding="utf-8")
           PY
       - name: Validate JavaScript syntax
         run: node --check /tmp/khidma-inline.js
