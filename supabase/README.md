@@ -4,15 +4,24 @@ KHIDMA uses Supabase Auth with **email + password** for customers and artisans. 
 
 ## Database setup
 
-1. In Supabase → SQL Editor, run `schema.sql` if you have not already created the application tables.
-2. Then run `auth_setup.sql`. This installs a database trigger that creates the matching `profiles` row whenever a new Auth user is created. For artisan accounts it also creates an inactive `artisan_profiles` row.
-3. Run `requests_access.sql` after the first two scripts. It updates request access rules so active artisans can see only new requests matching their profession and city, and can claim a matching request.
-4. Run `public_artisans.sql` to enable the homepage directory of approved artisans. It exposes only name, profession, city, bio, and starting price; phone numbers remain private.
-4. Keep artisan profiles inactive until you have reviewed and approved them. The public listing policy exposes only active artisan profiles.
+Run the SQL files in this order in Supabase → SQL Editor. Each script is stored in this repository under `supabase/`.
 
-5. Run `admin_dashboard.sql` after the other scripts. The script grants the owner role only to the existing Auth account `omarrouas25@gmail.com`. If that account has not registered yet, create it first, then run the script again.
-6. Sign in with the owner account and open the personal space to use the administration dashboard. The owner can grant partner access only to an email that has already registered for KHIDMA. Partners can manage the dashboard but cannot grant or revoke partner access.
-7. Do not add admin status in frontend code or expose a service-role key. Admin permissions are enforced by database functions and Row Level Security.
+1. `schema.sql` — creates profiles, artisan profiles, and service requests with Row Level Security.
+2. `auth_setup.sql` — creates a private profile automatically after signup.
+3. `requests_access.sql` — lets approved artisans discover matching new requests and claim them.
+4. `public_artisans.sql` — publishes only approved artisan profile details.
+5. `artisan_reviews.sql` — creates customer reviews and rating statistics.
+6. `admin_dashboard.sql` — creates the owner/partner administration system. The owner is the already-registered Auth account `omarrouas25@gmail.com`. Do not rerun the owner bootstrap unless needed.
+7. `booking_chat.sql` — creates weekly availability, appointment timestamps, price offers, and private request messages.
+8. `mandatory_booking_fields.sql` — validates Moroccan phone numbers, address, details, and appointment date/time.
+9. `production_booking_safeguards.sql` — validates artisan/service/city matching, enforces the artisan's available appointment window, prevents double-booking, and allows reviews only after a request is completed.
+10. `tangier_live_map.sql` — creates opt-in live artisan presence for Tangier.
+11. `access_controls.sql` — applies the final customer-edit and artisan-profile update permissions.
+12. `assigned_artisan_contact.sql` — provides the customer-only contact lookup for an accepted artisan.
+
+**Important:** if earlier scripts have already been run, do not blindly rerun everything. Run only the missing scripts, in the order above. In particular, the booking UI depends on `booking_chat.sql`, `mandatory_booking_fields.sql`, and `production_booking_safeguards.sql`. The final safeguards migration assumes the tables from the earlier scripts already exist.
+
+Keep artisan profiles inactive until an administrator has reviewed and approved them. Never add admin status in frontend code or expose a Supabase `service_role` secret. Admin permissions are enforced by database functions and Row Level Security.
 
 
 ## Authentication settings
