@@ -662,8 +662,10 @@ $("#artisanAvailabilityForm").onsubmit=async e=>{
    if(enabled&&(!start||!end||start>=end))throw new Error(t("راجع وقت البداية والنهاية ديال ","Vérifiez les horaires de ")+(lang==="ar"?day.ar:day.fr));
    rows.push({artisan_id:state.user.id,day_of_week:day.id,start_time:start||"09:00",end_time:end||"18:00",is_available:enabled});
   }
-  const {error}=await supabaseClient.from("artisan_availability").upsert(rows,{onConflict:"artisan_id,day_of_week,start_time,end_time"});
-  if(error)throw error;
+  const {error:clearError}=await supabaseClient.from("artisan_availability").delete().eq("artisan_id",state.user.id);
+  if(clearError)throw clearError;
+  const activeRows=rows.filter(row=>row.is_available);
+  if(activeRows.length){const {error:saveError}=await supabaseClient.from("artisan_availability").insert(activeRows);if(saveError)throw saveError;}
   $("#availabilityStatus").textContent=t("تحفظات أوقات التوفر بنجاح.","Disponibilités enregistrées.");
  }catch(err){$("#availabilityStatus").textContent=t("تعذر الحفظ: ","Enregistrement impossible : ")+(err.message||"");}
  finally{button.disabled=false;}
