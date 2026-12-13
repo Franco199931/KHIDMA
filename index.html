@@ -472,10 +472,20 @@ $('#modalForm').onsubmit=async e=>{
    if(authError||!authData.user){alert(t("خاصك تسجل الدخول قبل إرسال الطلب.","Connectez-vous avant d’envoyer une demande."));$('#submitBtn').disabled=false;loginForm();return;}
    const {data:profile,error:profileError}=await supabaseClient.from("profiles").select("role").eq("id",authData.user.id).single();
    if(profileError||!profile||profile.role!=="customer"){alert(t("إرسال الطلب متاح لحساب الزبون فقط. سجل الدخول بحساب زبون.","Seuls les comptes clients peuvent envoyer une demande."));$('#submitBtn').disabled=false;return;}
+   const requiredFields=["phone","address","service_date","preferred_time","details"];
+   const missing=requiredFields.filter(field=>!String(data[field]||"").trim());
+   if(missing.length){throw new Error(t("خاصك تعمّر جميع الخانات الإجبارية قبل إرسال الطلب.","Tous les champs obligatoires doivent être renseignés."));}
+   if(!/^0[5-7][0-9]{8}$/.test(data.phone.trim())){throw new Error(t("دخل رقم هاتف مغربي صحيح من 10 أرقام.","Saisissez un numéro marocain valide de 10 chiffres."));}
+   if(!/^([0][9]|1[0-8]):00$/.test(data.preferred_time)){throw new Error(t("اختار ساعة من 09:00 حتى 18:00.","Choisissez une heure entre 09:00 et 18:00."));}
+   const chosenDate=new Date(data.service_date+"T00:00:00");
+   const today=new Date();today.setHours(0,0,0,0);
+   if(Number.isNaN(chosenDate.getTime())||chosenDate<today){throw new Error(t("اختار تاريخ اليوم أو تاريخاً في المستقبل.","Choisissez aujourd’hui ou une date future."));}
+   const scheduledAt=new Date(data.service_date+"T"+data.preferred_time+":00");
+   if(Number.isNaN(scheduledAt.getTime())){throw new Error(t("تاريخ أو ساعة الخدمة غير صحيحين.","La date ou l’heure du rendez-vous est invalide."));}
    const {error}=await supabaseClient.from("service_requests").insert({
     customer_id:authData.user.id,service:data.service.trim(),city:data.city.trim(),
-    address:data.address.trim(),phone:data.phone.trim(),preferred_time:data.preferred_time.trim()||null,
-    scheduled_at:new Date(`${data.service_date}T${data.preferred_time}:00`).toISOString(),
+    address:data.address.trim(),phone:data.phone.trim(),preferred_time:data.preferred_time.trim(),
+    scheduled_at:scheduledAt.toISOString(),
     details:data.details.trim(),status:"new"
    });
    if(error)throw error;
