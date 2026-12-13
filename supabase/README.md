@@ -62,3 +62,5 @@ GitHub Actions checks JavaScript syntax and basic HTML structure/responsive mark
 ## Artisan approval safeguard
 
 The production database applies `migrations/20261213_reapprove_artisan_profile_changes.sql`. When an artisan changes their public profession or city, the profile is automatically deactivated until an administrator reviews and re-approves it. Artisans cannot change their own activation status. This prevents an approved provider from silently changing the service/city shown to customers without review.
+
+The production database also includes `migrations/20261213_allow_artisan_profile_photo_url_update.sql`, which grants only the `photo_url` column update needed by the artisan photo editor; ownership remains enforced by RLS and Storage policies.
