@@ -188,6 +188,7 @@ body{background:#fff;color:var(--ref-blue);font-family:Tajawal,Arial,sans-serif}
 
 /* Tangier live artisan map */
 .live-map-section{padding:42px 0 55px}.live-map-heading{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}.live-map-heading h2{margin:8px 0;color:#092e68;font-size:30px}.live-map-heading p{margin:0;color:#627b8c;font-size:14px}.live-map-city{background:#fff4df;color:#8a5b12;border-radius:30px;padding:9px 14px;font-size:12px;font-weight:800}.live-map-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 12px}.live-map-tools #artisanPresenceStatus{flex:1;min-width:220px;color:#526b7a;font-size:13px;background:#f4f8fb;border:1px solid #e5edf3;border-radius:11px;padding:12px 14px}.live-map-tools button{padding:11px 15px}.live-map-tools #presenceToggle.active{background:#b23b37;color:#fff}#tangierLiveMap{height:430px;width:100%;border:1px solid #dfe8ef;border-radius:17px;overflow:hidden;z-index:0;background:#eaf1f5}.live-map-status{font-size:13px;color:#526b7a;margin:8px 0 12px}.live-map-legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;color:#6c7e8b;font-size:12px}.online-dot{display:inline-block;width:9px;height:9px;background:#16a36a;border-radius:50%;margin-inline-end:5px;box-shadow:0 0 0 3px #16a36a22}@media(max-width:560px){.live-map-section{padding:30px 0}.live-map-heading h2{font-size:25px}#tangierLiveMap{height:360px}.live-map-tools{align-items:stretch}.live-map-tools button{width:100%}}
+.live-map-section{position:relative}#tangierLiveMap{position:relative}.live-artisan-card{position:relative;z-index:500;margin:-190px 16px 18px auto;width:min(390px,calc(100% - 32px));background:#fff;border:1px solid #e9e2d4;border-radius:20px;padding:18px;box-shadow:0 16px 45px #142d2440;direction:inherit}.live-card-close{position:absolute;top:10px;inset-inline-end:10px;width:30px;height:30px;border:0;border-radius:50%;background:#f3f0e8;color:#52635a;font-size:22px;cursor:pointer}.live-card-top{display:flex;gap:13px;align-items:center;padding-inline-end:28px}.live-card-avatar{width:64px;height:64px;flex:0 0 64px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(145deg,#f4eddf,#e6efe8);font-size:30px;border:1px solid #e9e2d4}.live-card-heading h3{margin:4px 0 3px;color:#173c31;font-size:18px}.live-card-heading p{margin:0;color:#78847d;font-size:13px}.live-card-online{display:flex;align-items:center;color:#15945d;font-size:11px;font-weight:800}.live-card-details{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0 10px}.live-card-details>div{background:#f8f7f2;border-radius:12px;padding:10px 12px}.live-card-details strong,.live-card-details small{display:block}.live-card-details strong{color:#234b3b;font-size:15px}.live-card-details small{color:#89928b;font-size:11px;margin-top:3px}.live-card-bio{margin:8px 0 14px;color:#66756c;font-size:12px;line-height:1.7}.live-card-actions{display:flex;gap:8px}.live-card-actions button{flex:1;padding:11px 8px;font-size:12px}@media(max-width:560px){.live-artisan-card{width:calc(100% - 20px);margin:-165px 10px 12px;padding:15px}.live-card-avatar{width:56px;height:56px;flex-basis:56px}}
 
 /* KHIDMA admin dashboard */
 .admin-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
@@ -233,6 +234,7 @@ body{background:#fff;color:var(--ref-blue);font-family:Tajawal,Arial,sans-serif}
  <div class="live-map-tools"><div id="artisanPresenceStatus" role="status">خاص الحرفي يسجل الدخول ويفعّل الظهور على الخريطة.</div><button type="button" class="primary" id="presenceToggle">تفعيل الظهور على الخريطة</button><button type="button" class="light" id="refreshLiveMap">تحديث الخريطة</button></div>
 <div id="liveMapStatus" class="live-map-status" role="status">الخريطة مخصصة للزبناء المسجلين.</div>
   <div id="tangierLiveMap" aria-label="خريطة الحرفيين المتصلين في طنجة"></div>
+  <div id="liveArtisanCard" class="live-artisan-card hidden" aria-live="polite"><button type="button" class="live-card-close" id="closeLiveArtisanCard" aria-label="إغلاق">×</button><div class="live-card-top"><div class="live-card-avatar" id="liveCardAvatar">🛠️</div><div class="live-card-heading"><span class="live-card-online"><i class="online-dot"></i><span data-ar="متصل الآن" data-fr="En ligne">متصل الآن</span></span><h3 id="liveCardName">—</h3><p id="liveCardProfession">—</p></div></div><div class="live-card-details"><div><strong id="liveCardRating">—</strong><small data-ar="التقييم" data-fr="Évaluation">التقييم</small></div><div><strong id="liveCardPrice">—</strong><small data-ar="الثمن الابتدائي" data-fr="Prix de départ">الثمن الابتدائي</small></div></div><p class="live-card-bio" id="liveCardBio"></p><div class="live-card-actions"><button type="button" class="primary" id="liveCardRequest" data-ar="طلب الخدمة" data-fr="Demander le service">طلب الخدمة</button><button type="button" class="light" id="liveCardProfile" data-ar="الملف المهني" data-fr="Voir le profil">الملف المهني</button></div></div>
  <div class="live-map-legend"><span><i class="online-dot"></i> حرفي متصل</span><span data-ar="الموقع لا يظهر إلا بموافقة الحرفي." data-fr="La position n’est visible qu’avec l’accord de l’artisan.">الموقع لا يظهر إلا بموافقة الحرفي.</span><span data-ar="يختفي تلقائياً بعد دقيقتين من انقطاع الاتصال." data-fr="Disparaît automatiquement après 2 minutes sans signal.">يختفي تلقائياً بعد دقيقتين من انقطاع du signal.</span></div>
 </section>
 
@@ -849,6 +851,21 @@ function initTangierMap(){
  L.rectangle(TANGIER_BOUNDS,{color:"#1260c9",weight:1,fill:false,dashArray:"5 7"}).addTo(tangierMap);
  setTimeout(()=>tangierMap.invalidateSize(),250);
 }
+function showLiveArtisanCard(a){
+ const card=$("#liveArtisanCard");if(!card)return;
+ const details=artisans.find(x=>x.artisan_id===a.artisan_id)||{};
+ $("#liveCardAvatar").textContent="🛠️";
+ $("#liveCardName").textContent=a.full_name||details.full_name||t("حرفي","Artisan");
+ $("#liveCardProfession").textContent=a.profession||details.profession||"";
+ $("#liveCardRating").textContent=Number(details.review_count)>0?"★ "+Number(details.average_rating).toFixed(1)+" / 5":t("جديد","Nouveau");
+ $("#liveCardPrice").textContent=details.starting_price!==null&&details.starting_price!==undefined?Number(details.starting_price).toLocaleString()+" MAD":t("حسب الخدمة","Selon service");
+ $("#liveCardBio").textContent=details.bio||t("حرفي متصل ومستعد لاستقبال طلبك.","Artisan en ligne, prêt à recevoir votre demande.");
+ $("#liveCardRequest").onclick=()=>requestPublicArtisan(a.artisan_id);
+ $("#liveCardProfile").onclick=()=>profile(a.artisan_id);
+ card.classList.remove("hidden");
+}
+function hideLiveArtisanCard(){$("#liveArtisanCard")?.classList.add("hidden");}
+$("#closeLiveArtisanCard")?.addEventListener("click",hideLiveArtisanCard);
 async function refreshTangierLiveMap(){
  initTangierMap();if(!tangierMap)return;
  const {data:userData}=await supabaseClient.auth.getUser();
@@ -860,11 +877,13 @@ async function refreshTangierLiveMap(){
  const current=new Set((data||[]).map(a=>a.artisan_id));
  for(const [id,marker] of liveMarkers){if(!current.has(id)){tangierMap.removeLayer(marker);liveMarkers.delete(id);}}
  (data||[]).forEach(a=>{
-  const pos=[a.latitude,a.longitude],popup='<b>'+safeText(a.full_name)+'</b><br>'+safeText(a.profession)+'<br><span style="color:#15945d">● '+t("متصل الآن","En ligne")+'</span>';
-  if(liveMarkers.has(a.artisan_id)){liveMarkers.get(a.artisan_id).setLatLng(pos).setPopupContent(popup);}
-  else{const marker=L.circleMarker(pos,{radius:10,color:"#fff",weight:3,fillColor:"#16a36a",fillOpacity:1}).addTo(tangierMap).bindPopup(popup);liveMarkers.set(a.artisan_id,marker);}
+  const pos=[a.latitude,a.longitude];
+  if(liveMarkers.has(a.artisan_id)){liveMarkers.get(a.artisan_id).setLatLng(pos);}
+  else{const marker=L.circleMarker(pos,{radius:11,color:"#fff",weight:3,fillColor:"#16a36a",fillOpacity:1}).addTo(tangierMap);marker.on("click",()=>showLiveArtisanCard(a));liveMarkers.set(a.artisan_id,marker);}
+  liveMarkers.get(a.artisan_id).off("click").on("click",()=>showLiveArtisanCard(a));
  });
- mapInfo(data&&data.length?t("كاينين "+data.length+" حرفي متصل دابا فطنجة.",data.length+" artisan(s) en ligne à Tanger."):t("ما كاين حتى حرفي متصل بالخريطة دابا.","Aucun artisan n’est connecté à la carte pour le moment."));
+ if(data&&data.length){mapInfo(t("كاينين "+data.length+" حرفي متصل دابا فطنجة. اختار علامة باش تشوف البطاقة.",""+data.length+" artisan(s) en ligne à Tanger. Sélectionnez un marqueur pour afficher sa fiche."));}
+ else{hideLiveArtisanCard();mapInfo(t("ما كاين حتى حرفي متصل بالخريطة دابا.","Aucun artisan n’est connecté à la carte pour le moment."));}
 }
 async function presenceUpsert(isOnline,coords){
  const state=await currentUserAndRole();if(state.error)throw new Error(state.error);
