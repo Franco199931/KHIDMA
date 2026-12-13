@@ -302,7 +302,7 @@ function joinForm(role=null){
  openModal(artisan?t("اشتراك كحرفي","Inscription artisan"):t("اشتراك كزبون","Inscription client"),fields,"auth_signup");
  $("#notice").textContent=t("سيتم إنشاء حسابك في KHIDMA. قد يصلك رابط تأكيد عبر البريد الإلكتروني قبل تسجيل الدخول.","Votre compte KHIDMA sera créé. Un e-mail de confirmation peut être nécessaire avant la connexion."); $("#submitBtn").classList.remove("hidden"); $("#submitBtn").textContent=t("إنشاء الحساب","Créer le compte");
 }
-$("#formFields").addEventListener("click",e=>{const r=e.target.closest("[data-register-role]");if(r){e.preventDefault();joinForm(r.dataset.registerRole);return;}const l=e.target.closest("[data-login-role]");if(l){e.preventDefault();loginForm(l.dataset.loginRole);}});// Use delegated events for the login role chooser so the dynamically rendered buttons always respond.
+$("#formFields").addEventListener("click",e=>{const r=e.target.closest("[data-register-role]");if(r){e.preventDefault();joinForm(r.dataset.registerRole);}});// Use delegated events for the login role chooser so the dynamically rendered buttons always respond.
 $('#formFields').addEventListener('click',e=>{
  const choice=e.target.closest('[data-login-role]');
  if(choice){e.preventDefault();loginForm(choice.dataset.loginRole);}
