@@ -483,7 +483,7 @@ $('#modalForm').onsubmit=async e=>{
   $('#submitBtn').disabled=false;
   if(error){alert(error.message);return;}
   $('#modal').classList.remove('open');e.target.reset();
-  if(result.session){await refreshAuthButton();await loadPublicArtisans();alert(t("تم إنشاء الحساب وتسجيل الدخول بنجاح.","Compte créé et connecté avec succès."));}
+  if(result.session){await refreshAuthButton();await loadPublicArtisans();alert(t("تم إنشاء الحساب وتسجيل الدخول بنجاح.","Compte créé et connecté avec succès."));await openPersonalSpace();}
   else alert(t("تم إنشاء الحساب. افتح بريدك الإلكتروني واضغط على رابط التأكيد، ثم سجل الدخول.","Compte créé. Consultez votre e-mail pour confirmer l’adresse, puis connectez-vous."));
   return;
  }
