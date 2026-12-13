@@ -33,7 +33,7 @@ with check (
     from public.service_requests r
     where r.id = request_id
       and r.customer_id = auth.uid()
-      and r.artisan_id = artisan_id
+      and r.artisan_id = artisan_reviews.artisan_id
       and r.status = 'completed'
   )
 );
