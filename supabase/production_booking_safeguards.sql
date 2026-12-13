@@ -57,6 +57,10 @@ begin
     raise exception 'Choose a service date and time before assigning an artisan.';
   end if;
 
+  if new.scheduled_at <= now() then
+    raise exception 'The requested appointment time has already passed.';
+  end if;
+
   if not exists (
     select 1
     from public.profiles p
