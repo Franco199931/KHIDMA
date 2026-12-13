@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 jobs:
-  javascript-syntax:
+  frontend-quality:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -22,10 +22,49 @@ jobs:
           import pathlib
           import re
           html = pathlib.Path("index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script(?:\s[^>]*)?>(.*?)</script>", html, re.S | re.I)
+          scripts = re.findall(r"<script(?:\\s[^>]*)?>(.*?)</script>", html, re.S | re.I)
           if not scripts:
               raise SystemExit("No inline JavaScript found in index.html")
-          pathlib.Path("/tmp/khidma-inline.js").write_text("\n".join(scripts), encoding="utf-8")
+          pathlib.Path("/tmp/khidma-inline.js").write_text("\\n".join(scripts), encoding="utf-8")
           PY
       - name: Validate JavaScript syntax
         run: node --check /tmp/khidma-inline.js
+      - name: Validate page structure and responsive baseline
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import re
+          from html.parser import HTMLParser
+
+          html = pathlib.Path("index.html").read_text(encoding="utf-8")
+
+          class Audit(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.ids = []
+                  self.tags = set()
+              def handle_starttag(self, tag, attrs):
+                  self.tags.add(tag.lower())
+                  for key, value in attrs:
+                      if key.lower() == "id" and value:
+                          self.ids.append(value)
+
+          audit = Audit()
+          audit.feed(html)
+          duplicates = sorted({value for value in audit.ids if audit.ids.count(value) > 1})
+          if duplicates:
+              raise SystemExit("Duplicate HTML ids: " + ", ".join(duplicates))
+          required_tags = {"html", "head", "body", "header", "footer"}
+          missing_tags = sorted(required_tags - audit.tags)
+          if missing_tags:
+              raise SystemExit("Missing required page elements: " + ", ".join(missing_tags))
+          if not re.search(r'<html[^>]*lang=["\']ar["\']', html, re.I):
+              raise SystemExit("Arabic document language is missing")
+          if not re.search(r'<meta[^>]*name=["\']viewport["\']', html, re.I):
+              raise SystemExit("Responsive viewport meta tag is missing")
+          if not re.search(r'@media\\s*\\(max-width:', html):
+              raise SystemExit("Responsive mobile CSS breakpoint is missing")
+          if re.search(r'(service_role|sb_secret)[^\\n]{0,80}', html, re.I):
+              raise SystemExit("A Supabase service-role/secret key must never be shipped to the browser")
+          print(f"HTML quality checks passed: {len(audit.ids)} unique ids; responsive baseline present.")
+          PY
