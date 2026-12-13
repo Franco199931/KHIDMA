@@ -45,11 +45,12 @@ begin
 
   -- Do not re-check availability when a completed/other status field changes.
   -- Validate on insert, assignment, appointment edits, and acceptance.
-  if tg_op = 'UPDATE'
-     and new.artisan_id is not distinct from old.artisan_id
-     and new.scheduled_at is not distinct from old.scheduled_at
-     and not (new.status = 'accepted' and old.status <> 'accepted') then
-    return new;
+  if tg_op = 'UPDATE' then
+    if new.artisan_id is not distinct from old.artisan_id
+       and new.scheduled_at is not distinct from old.scheduled_at
+       and not (new.status = 'accepted' and old.status <> 'accepted') then
+      return new;
+    end if;
   end if;
 
   if new.scheduled_at is null then
